@@ -15,6 +15,7 @@ Summary of progress since the last milestone:
     Read through all project files, installed current skeleton, and developed a plan for database and website design relating to all Sellers features. 
 - Social (Calvin)
 - Products (Kendi)
+    Cloned the project files, read through the tutorial and skeleton code. Installed and ran the skeleton. Created a user flow chart and database design for the Products functionality.
 - Users (Raydon)
     Read through the details of the standard project. installed the skeleton. Created a user flow chart for Accounts & Purchases. 
 - Carts (Johan)
