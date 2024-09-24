@@ -16,4 +16,5 @@ Summary of progress since the last milestone:
 - Social (Calvin)
 - Products (Kendi)
 - Users (Raydon)
+    Read through the details of the standard project. installed the skeleton. Created a user flow chart for Accounts & Purchases. 
 - Carts (Johan)
