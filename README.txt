@@ -1,0 +1,19 @@
+Team Name: ***
+
+We chose the standard project option. 
+GitLab Repo: https://gitlab.oit.duke.edu/gkm14/mini-amazon-skeleton-24-fall/-/tree/main
+
+Team Members & Roles: 
+- Sellers (Inventory & Order Fulfillment): Ashley Wilson
+- Social (Feedback & Messaging): Calvin Chen
+- Products: Kendi Miriti
+- Users (Accounts & Purchases): Raydon Muregi
+- Carts (Carts & Orders): Johan Nino Espino
+
+Summary of progress since the last milestone: 
+- Sellers (Ashley)
+    Read through all project files, installed current skeleton, and developed a plan for database and website design relating to all Sellers features. 
+- Social (Calvin)
+- Products (Kendi)
+- Users (Raydon)
+- Carts (Johan)
