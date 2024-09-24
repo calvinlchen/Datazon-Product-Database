@@ -1,4 +1,4 @@
-Team Name: ***
+Team Name: DataDawgs
 
 We chose the standard project option. 
 GitLab Repo: https://gitlab.oit.duke.edu/gkm14/mini-amazon-skeleton-24-fall/-/tree/main
@@ -14,7 +14,7 @@ Summary of progress since the last milestone:
 - Sellers (Ashley)
     Read through all project files, installed current skeleton, and developed a plan for database and website design relating to all Sellers features. 
 - Social (Calvin)
-    Cloned project and installed skeleton. Created and recorded plans for Product and Seller reviews on the main PDF.
+    Cloned project and installed skeleton. Created and recorded relational schema and overall user flow plan for Product and Seller reviews on the main PDF.
 - Products (Kendi)
     Cloned the project files, read through the tutorial and skeleton code. Installed and ran the skeleton. Created a user flow chart and database design for the Products functionality.
 - Users (Raydon)
