@@ -10,7 +10,10 @@ Team Members & Roles:
 - Users (Accounts & Purchases): Raydon Muregi
 - Carts (Carts & Orders): Johan Nino Espino
 
-Summary of progress since the last milestone: 
+================================================================
+
+Summary of progress up to MILESTONE 2:
+
 - Sellers (Ashley)
     Read through all project files, installed current skeleton, and developed a plan for database and website design relating to all Sellers features. 
     Merged user flow charts created for individual sections into one coherent diagram that maps out all website pages and functionalities.
@@ -23,8 +26,10 @@ Summary of progress since the last milestone:
 - Carts (Johan)
     Helped develop the schema. Created the queries in sql. Made the csv files. Made all the models, controllers, and templates that were necessary for this milestone
 
-MS3
-Summary of progress since the last milestone: 
+================================================================
+
+Summary of progress up to MILESTONE 3:
+
 -Frontend (Raydon & Johan)
 -Developed the frontend components in HTML to facilitate user interaction with the backend APIs.
 -Collaborated in the successful integration and consumption of the five key API endpoints.
