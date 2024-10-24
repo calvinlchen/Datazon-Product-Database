@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Reviews</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+        h2 {
+            margin-top: 20px;
+        }
+        .container {
+            margin-bottom: 40px;
+        }
+        .review-details {
+            display: none;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Social Guru: Find 5 most recent feedback from a user</h2>
+        <form class="form-inline" action="/social" method="GET">
+            <input id="socialUserID" name="user_id" class="form-control mr-sm-2" type="text" placeholder="Enter User ID" aria-label="User ID" required>
+            <button class="btn btn-outline-success" type="submit">Show Feedback</button>
+        </form>
+
+        <br>
+
+        {% if reviews %}
+        <h3>Product Reviews</h3>
+        <table class='table table-hover table-bordered container'>
+            <thead class="thead-dark">
+                <tr>
+                    <th scope="col">Title</th>
+                    <th scope="col">Product</th>
+                    <th scope="col">Date Posted</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for review in reviews %}
+                    {% if review.review_type == 'Product' %}
+                        <tr onclick="toggleDetails('product-{{ review.reviewed_id }}')" style="cursor: pointer;">
+                            <td>{{ review.title }}</td>
+                            <td>{{ review.name }}</td>
+                            <td>{{ review.datetime }}</td>
+                        </tr>
+                        <tr id="product-{{ review.reviewed_id }}" class="review-details">
+                            <td colspan="3">
+                                <h5>Review Details</h5>
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Rating</th>
+                                            <th>Description</th>
+                                            <th>Upvote Count</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>{{ review.rating }}</td>
+                                            <td>{{ review.description }}</td>
+                                            <td>{{ review.upvote_count }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                    {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h3>Seller Reviews</h3>
+        <table class='table table-hover table-bordered container'>
+            <thead class="thead-dark">
+                <tr>
+                    <th scope="col">Title</th>
+                    <th scope="col">Seller</th>
+                    <th scope="col">Date Posted</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for review in reviews %}
+                    {% if review.review_type == 'Seller' %}
+                        <tr onclick="toggleDetails('seller-{{ review.reviewed_id }}')" style="cursor: pointer;">
+                            <td>{{ review.title }}</td>
+                            <td>{{ review.name }}</td>
+                            <td>{{ review.datetime }}</td>
+                        </tr>
+                        <tr id="seller-{{ review.reviewed_id }}" class="review-details">
+                            <td colspan="3">
+                                <h5>Review Details</h5>
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Rating</th>
+                                            <th>Description</th>
+                                            <th>Upvote Count</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>{{ review.rating }}</td>
+                                            <td>{{ review.description }}</td>
+                                            <td>{{ review.upvote_count }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                    {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+        <p>No feedback found for this user.</p>
+        {% endif %}
+    </div>
+
+    <script>
+        function toggleDetails(id) {
+            var row = document.getElementById(id);
+            row.style.display = row.style.display === "none" || row.style.display === "" ? "table-row" : "none";
+        }
+    </script>
+
+</body>
+</html>
