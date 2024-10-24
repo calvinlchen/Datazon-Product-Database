@@ -3,6 +3,14 @@ Team Name: DataDawgs
 We chose the standard project option. 
 GitLab Repo: https://gitlab.oit.duke.edu/gkm14/mini-amazon-skeleton-24-fall/-/tree/main
 
+- table creation/load files are located in /db
+- sample .csv data are in /db/data
+- controllers are in /app
+- .html frontend files are in /app/templates
+- SQL/python models are in /app/models
+
+================================================================
+
 Team Members & Roles: 
 - Sellers (Inventory & Order Fulfillment): Ashley Wilson
 - Social (Feedback & Messaging): Calvin Chen
