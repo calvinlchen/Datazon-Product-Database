@@ -30,14 +30,17 @@ Summary of progress up to MILESTONE 2:
 
 Summary of progress up to MILESTONE 3:
 
+MS3 Demo Video: https://drive.google.com/file/d/11hGppzEhvCwFEytB1uziwNu_AWdshFE_/view?usp=sharing
+
 -Frontend (Raydon & Johan)
 -Developed the frontend components in HTML to facilitate user interaction with the backend APIs.
 -Collaborated in the successful integration and consumption of the five key API endpoints.
 -Streamlined project structure and resolved merge conflicts to ensure a cohesive codebase.
 
 -Database (Johan, Calvin, Ashley, Kendi)
--Create and unionized all the schema.
--Create the CSV files to test our queries and display data onto frontend.
+-Unified and normalized all schema outlined in Milestone 2. 
+-Wrote SQL queries and create table statements for the newly defined schemata.
+-Created the CSV files to test queries and display data onto frontend.
 -Updated the create.sql and load.sql based on our schema.
 
 -Backend (Johan, Calvin, Kendi)
