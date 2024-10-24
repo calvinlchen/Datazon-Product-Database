@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart Guru</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+        h2 {
+            margin-top: 20px;
+        }
+        .container {
+            margin-bottom: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Carts Guru: Find items in the cart for a user</h2>
+        <form class="form-inline" action="/cart" method="GET">
+            <input id="cartUserID" name="user_id" class="form-control mr-sm-2" type="text" placeholder="Enter User ID" aria-label="User ID" required>
+            <button class="btn btn-outline-success" type="submit">Show Cart</button>
+        </form>
+
+        <br>
+
+        {% if carts %}
+        <table class='table table-hover table-bordered container'>
+            <thead class="thead-dark">
+                <tr>
+                    <th scope="col">Product</th>
+                    <th scope="col">Seller</th>
+                    <th scope="col">Product Description</th>
+                    <th scope="col">Quantity</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cart in carts %}
+                    <tr>
+                        <td>{{ cart.product_name }}</td>
+                        <td>{{ cart.seller_name }}</td>
+                        <td>{{ cart.product_description }}</td>
+                        <td>{{ cart.quantity }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No items found in this user's cart.</p>
+        {% endif %}
+    </div>
+
+</body>
+</html>
