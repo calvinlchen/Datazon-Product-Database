@@ -22,3 +22,9 @@ Summary of progress since the last milestone:
     Read through the details of the standard project. installed the skeleton. Created a user flow chart for Accounts & Purchases. 
 - Carts (Johan)
     Cloned the project files and installed the skeleton. Read the details of the of the standard project. Created a user flow chart and the schema for the Carts functionality.
+
+Summary of progress since the last milestone: 
+-Frontend(Raydon & Johan)
+-Developed the frontend components in HTML to facilitate user interaction with the backend APIs.
+-Collaborated in the successful integration and consumption of the five key API endpoints.
+-Streamlined project structure and resolved merge conflicts to ensure a cohesive codebase.
