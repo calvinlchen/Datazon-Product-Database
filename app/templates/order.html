@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Guru</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+        h2 {
+            margin-top: 20px;
+        }
+        .container {
+            margin-bottom: 40px;
+        }
+        .item-details {
+            display: none;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Users Guru: Find all purchases of a user</h2>
+        <form class="form-inline" action="/" method="GET">
+            <input id="orderUserID" name="user_id" class="form-control mr-sm-2" type="text" placeholder="Enter User ID" aria-label="User ID" required>
+            <button class="btn btn-outline-success" type="submit">Show Orders</button>
+        </form>
+
+        <br>
+
+        {% if ordersummarys %}
+        <table class='table table-hover table-bordered container'>
+            <thead class="thead-dark">
+                <tr>
+                    <th scope="col">Order ID</th>
+                    <th scope="col">Total Cost</th>
+                    <th scope="col">Number of Items</th>
+                    <th scope="col">Datetime Placed</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for summary in ordersummarys %}
+                    <tr onclick="showOrderDetails({{ summary.order_id }})" style="cursor: pointer;">
+                        <td>{{ summary.order_id }}</td>
+                        <td>${{ summary.total_cost }}</td>
+                        <td>{{ summary.item_quantity }}</td>
+                        <td>{{ summary.datetime_placed }}</td>
+                    </tr>
+                    <tr id="order-{{ summary.order_id }}" class="item-details">
+                        <td colspan="4">
+                            <h5>Items in Order {{ summary.order_id }}:</h5>
+                            <table class='table table-sm'>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Product</th>
+                                        <th scope="col">Seller</th>
+                                        <th scope="col">Product Description</th>
+                                        <th scope="col">Quantity</th>
+                                        <th scope="col">Quantity Price</th>
+                                        <th scope="col">Fulfillment Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in orderitems %}
+                                        {% if item.order_id == summary.order_id %}
+                                            <tr>
+                                                <td>{{ item.product_name }}</td>
+                                                <td>{{ item.seller_name }}</td>
+                                                <td>{{ item.product_description }}</td>
+                                                <td>{{ item.quantity }}</td>
+                                                <td>${{ item.quantity_price }}</td>
+                                                <td>{{ 'Fulfilled' if item.is_fulfilled else 'Not Fulfilled' }}</td>
+                                            </tr>
+                                        {% endif %}
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No orders found for this user.</p>
+        {% endif %}
+    </div>
+
+    <script>
+        function showOrderDetails(orderId) {
+            var row = document.getElementById("order-" + orderId);
+            row.style.display = row.style.display === "none" || row.style.display === "" ? "table-row" : "none";
+        }
+    </script>
+
+</body>
+</html>
