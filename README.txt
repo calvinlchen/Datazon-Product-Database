@@ -21,11 +21,21 @@ Summary of progress since the last milestone:
 - Users (Raydon)
     Read through the details of the standard project. installed the skeleton. Created a user flow chart for Accounts & Purchases. 
 - Carts (Johan)
-    Helped developed the schema. Created the queries in sql. Made the csv files. Made all the models, controllers, and templetes that were necessary for this milestone.
+    Helped develop the schema. Created the queries in sql. Made the csv files. Made all the models, controllers, and templates that were necessary for this milestone
 
 MS3
 Summary of progress since the last milestone: 
--Frontend(Raydon & Johan)
+-Frontend (Raydon & Johan)
 -Developed the frontend components in HTML to facilitate user interaction with the backend APIs.
 -Collaborated in the successful integration and consumption of the five key API endpoints.
 -Streamlined project structure and resolved merge conflicts to ensure a cohesive codebase.
+
+-Database (Johan, Calvin, Ashley, Kendi)
+-Create and unionized all the schema.
+-Create the CSV files to test our queries and display data onto frontend.
+-Updated the create.sql and load.sql based on our schema.
+
+-Backend (Johan, Calvin, Kendi)
+-Develpoed the models that were necessay to run the required 5 queries.
+-Created the routing to connect the API endpoints to frontend.
+-Updated the blueprint on __init__.py to run the controllers.
