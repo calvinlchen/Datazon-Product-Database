@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Inventory</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+        h2 {
+            margin-top: 20px;
+        }
+        .container {
+            margin-bottom: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Sellers Guru: Find the products of a seller</h2>
+        <form class="form-inline" action="/seller" method="GET">
+            <input id="sellerID" name="seller_id" class="form-control mr-sm-2" type="text" placeholder="Enter Seller ID" aria-label="Seller ID" required>
+            <button class="btn btn-outline-success" type="submit">Show Inventory</button>
+        </form>
+
+        <br>
+
+        {% if inventories %}
+        <table class='table table-hover table-bordered container'>
+            <thead class="thead-dark">
+                <tr>
+                    <th scope="col">Product</th>
+                    <th scope="col">Product Description</th>
+                    <th scope="col">Price</th>
+                    <th scope="col">Inventory Quantity</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inventory in inventories %}
+                    <tr>
+                        <td>{{ inventory.product_name }}</td>
+                        <td>{{ inventory.product_description }}</td>
+                        <td>${{ inventory.price }}</td>
+                        <td>{{ inventory.inventory_count }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No inventory found for this seller.</p>
+        {% endif %}
+    </div>
+
+</body>
+</html>
