@@ -23,6 +23,7 @@ Summary of progress since the last milestone:
 - Carts (Johan)
     Helped developed the schema. Created the queries in sql. Made the csv files. Made all the models, controllers, and templetes that were necessary for this milestone.
 
+MS3
 Summary of progress since the last milestone: 
 -Frontend(Raydon & Johan)
 -Developed the frontend components in HTML to facilitate user interaction with the backend APIs.
