@@ -21,7 +21,7 @@ Summary of progress since the last milestone:
 - Users (Raydon)
     Read through the details of the standard project. installed the skeleton. Created a user flow chart for Accounts & Purchases. 
 - Carts (Johan)
-    Cloned the project files and installed the skeleton. Read the details of the of the standard project. Created a user flow chart and the schema for the Carts functionality.
+    Helped developed the schema. Created the queries in sql. Made the csv files. Made all the models, controllers, and templetes that were necessary for this milestone.
 
 Summary of progress since the last milestone: 
 -Frontend(Raydon & Johan)
