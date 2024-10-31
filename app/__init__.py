@@ -15,11 +15,11 @@ def create_app():
     app.db = DB(app)
     login.init_app(app)
 
-    #from .index import bp as index_bp
-    #app.register_blueprint(index_bp)
-
     from .users import bp as user_bp
     app.register_blueprint(user_bp)
+
+    from .index import bp as index_bp
+    app.register_blueprint(index_bp)
 
     from .cart_controller import bp as cart_bp
     app.register_blueprint(cart_bp)
