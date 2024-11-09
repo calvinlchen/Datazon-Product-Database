@@ -16,12 +16,19 @@ bp = Blueprint('product_controller', __name__)
 def product():
     # Get search and filter parameters from the request
     name_query = request.args.get('name_query', '')  # Search by product name
-    sort_by = request.args.get('sort_by', 'recent')  # Sort by 'recent' by default
+    sort_by = request.args.get('sort_by', '')  # Sort by '' if not provided
     
     # Fetch filtered products based on search and filter criteria
     products = Product.search_and_filter(name_query=name_query, sort_by=sort_by)
     
-    return render_template('product.html', products=products, name_query=name_query, sort_by=sort_by)
+    # Group products by category_name
+    categories = {}
+    for product in products:
+        if product.category_name not in categories:
+            categories[product.category_name] = []
+        categories[product.category_name].append(product)
+    
+    return render_template('product.html', categories=categories, name_query=name_query, sort_by=sort_by)
 
 def index():
     name_query = request.args.get('name_query', '')
