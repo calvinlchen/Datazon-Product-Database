@@ -52,6 +52,7 @@ def index():
     elif sort_by == 'expensive':
         query = query.order_by(ProductListing.price.desc())
     
+    
     products = query.all()
 
     return render_template('products.html', categories=categories, products=products)

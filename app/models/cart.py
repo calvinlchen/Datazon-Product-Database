@@ -1,5 +1,6 @@
 from flask import current_app as app
 
+
 class Cart:
     def __init__(self, user_id, product_id, seller_id, product_name, seller_name, product_description, quantity, saved_for_later):
         self.user_id = user_id
@@ -30,3 +31,6 @@ class Cart:
         JOIN Product P ON C.product_id = P.product_id
         JOIN Account A ON C.seller_id = A.user_id''')
         return [Cart(*row) for row in rows] if rows else []
+
+
+    

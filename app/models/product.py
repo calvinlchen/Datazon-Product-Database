@@ -73,4 +73,4 @@ class Product:
 
         return [Product(*row) for row in rows] if rows else []
 
-    
+     

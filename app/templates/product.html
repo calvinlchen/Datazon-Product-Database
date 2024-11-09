@@ -91,6 +91,10 @@
                                     <!-- Product Name and Price -->
                                     <h5 class="card-title">{{ product.product_name }}</h5>
                                     <p class="card-text">${{ product.price }}</p>
+                                     <!-- Add to Cart Button -->
+                                     <button class="btn btn-success add-to-cart" data-product-id="{{ product.product_id }}">
+                                     <i class="fa fa-shopping-cart"></i> Add to Cart
+                        </button>
                                 </div>
                             </div>
                             <!-- Product Details (hidden initially) -->
