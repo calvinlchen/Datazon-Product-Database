@@ -65,6 +65,7 @@
             <br>
 
             {% if carts %}
+            <h3>Items in Cart</h3>
             <table class='table table-hover table-bordered container'>
                 <thead class="thead-dark">
                     <tr>
@@ -76,12 +77,38 @@
                 </thead>
                 <tbody>
                     {% for cart in carts %}
+                        {% if not cart.saved_for_later %}
                         <tr>
                             <td>{{ cart.product_name }}</td>
                             <td>{{ cart.seller_name }}</td>
                             <td>{{ cart.product_description }}</td>
                             <td>{{ cart.quantity }}</td>
                         </tr>
+                        {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <h3>Saved for Later</h3>
+            <table class='table table-hover table-bordered container'>
+                <thead class="thead-dark">
+                    <tr>
+                        <th scope="col">Product</th>
+                        <th scope="col">Seller</th>
+                        <th scope="col">Product Description</th>
+                        <th scope="col">Quantity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cart in carts %}
+                        {% if cart.saved_for_later %}
+                        <tr>
+                            <td>{{ cart.product_name }}</td>
+                            <td>{{ cart.seller_name }}</td>
+                            <td>{{ cart.product_description }}</td>
+                            <td>{{ cart.quantity }}</td>
+                        </tr>
+                        {% endif %}
                     {% endfor %}
                 </tbody>
             </table>
