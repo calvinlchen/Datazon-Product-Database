@@ -14,6 +14,23 @@
             padding: 20px;
             margin-top: 70px;
         }
+        .toggle-btn {
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .move-to-sfl {
+            background-color: #007bff;
+        }
+        .move-to-cart {
+            background-color: #28a745;
+        }
+        .total-cost {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
     </style>
 </head>
 <body>
@@ -34,21 +51,11 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav">
-                    <li class="nav-item">
-                        <a class="nav-link" href="/order">Order</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/product">Product</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/cart">Cart</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/seller">Inventory</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/social">Review</a>
-                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/order">Order</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/product">Product</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/cart">Cart</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/seller">Inventory</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/social">Review</a></li>
                 </ul>
             </div>
         </div>
@@ -65,23 +72,74 @@
             <br>
 
             {% if carts %}
-            <table class='table table-hover table-bordered container'>
+            <h3>Items in Cart</h3>
+            <table class="table table-hover table-bordered container">
                 <thead class="thead-dark">
                     <tr>
                         <th scope="col">Product</th>
                         <th scope="col">Seller</th>
                         <th scope="col">Product Description</th>
                         <th scope="col">Quantity</th>
+                        <th scope="col">Price Per Item</th>
+                        <th scope="col">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for cart in carts %}
+                        {% if not cart.saved_for_later %}
                         <tr>
                             <td>{{ cart.product_name }}</td>
                             <td>{{ cart.seller_name }}</td>
                             <td>{{ cart.product_description }}</td>
                             <td>{{ cart.quantity }}</td>
+                            <td>${{ cart.price }}</td>
+                            <td>
+                                <form action="/cart/update_sfl" method="POST" style="display:inline;">
+                                    <input type="hidden" name="user_id" value="{{ cart.user_id }}">
+                                    <input type="hidden" name="product_id" value="{{ cart.product_id }}">
+                                    <input type="hidden" name="seller_id" value="{{ cart.seller_id }}">
+                                    <button type="submit" class="toggle-btn move-to-sfl">Move to Saved For Later</button>
+                                </form>
+                            </td>
                         </tr>
+                        {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <p class="total-cost">Total Cost: ${{ total_cost }}</p>
+
+            <h3>Saved for Later</h3>
+            <table class="table table-hover table-bordered container">
+                <thead class="thead-dark">
+                    <tr>
+                        <th scope="col">Product</th>
+                        <th scope="col">Seller</th>
+                        <th scope="col">Product Description</th>
+                        <th scope="col">Quantity</th>
+                        <th scope="col">Price Per Item</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cart in carts %}
+                        {% if cart.saved_for_later %}
+                        <tr>
+                            <td>{{ cart.product_name }}</td>
+                            <td>{{ cart.seller_name }}</td>
+                            <td>{{ cart.product_description }}</td>
+                            <td>{{ cart.quantity }}</td>
+                            <td>${{ cart.price }}</td>
+                            <td>
+                                <form action="/cart/update_sfl" method="POST" style="display:inline;">
+                                    <input type="hidden" name="user_id" value="{{ cart.user_id }}">
+                                    <input type="hidden" name="product_id" value="{{ cart.product_id }}">
+                                    <input type="hidden" name="seller_id" value="{{ cart.seller_id }}">
+                                    <button type="submit" class="toggle-btn move-to-cart">Move to Cart</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endif %}
                     {% endfor %}
                 </tbody>
             </table>
