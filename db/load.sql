@@ -44,5 +44,3 @@
 \COPY ProductReviews FROM 'ProductReviews.csv' WITH DELIMITER ',' NULL '' CSV;
 
 \COPY SellerReviews FROM 'SellerReviews.csv' WITH DELIMITER ',' NULL '' CSV;
-
-\COPY Users FROM 'Users.csv' WITH DELIMITER ',' NULL '' CSV;
