@@ -1,0 +1,220 @@
+from werkzeug.security import generate_password_hash
+import csv
+from faker import Faker
+import random
+import pandas as pd
+
+random.seed(0)
+Faker.seed(0)
+fake = Faker('en_US')
+
+# table quantities that are continuously populated and may be used as variables in other tables 
+num_accounts = 1000
+num_products = 1000
+
+with open('categories.txt') as f:
+    categories = [line.rstrip() for line in f]
+num_categories = len(categories)
+
+def get_csv_writer(f):
+    return csv.writer(f, dialect='unix')
+
+# accounts has continuous user_id values in num_accounts
+def gen_account(num_accounts):
+    with open('Account.csv', 'w') as f:
+        writer = get_csv_writer(f)
+        print('Account...', end=' ', flush=True)
+        for user_id in range(num_accounts):
+            # Make email unique by appending unique user_id to the end of each user's email
+            e_parts = fake.free_email().split('@')
+            email = e_parts[0] + str(user_id) + '@' + e_parts[1]
+            plain_password = f'pass{user_id}'
+            password = generate_password_hash(plain_password)
+            full_name = fake.name()
+            balance = fake.pydecimal(right_digits=2, positive=True, max_value=9999999.99)
+            # Sellers have a user_id that is evenly divisible by 3
+            if user_id % 3 == 0:
+                is_seller = True
+            else:
+                is_seller = False
+            street_address = fake.street_address()
+            city = fake.city()
+            state = fake.state_abbr()
+            zip_code = fake.zipcode()
+            country = 'United States' #fake.country()
+            writer.writerow([user_id, email, password, full_name, balance, is_seller, street_address, city, state, zip_code, country])
+        print(f'{num_accounts} generated')
+    return
+
+def gen_cart_item(num_cart_items):
+    print('CartItem...', end=' ', flush=True)
+    data = []
+    for uid in range(num_cart_items):
+        user_id = random.randrange(num_accounts)
+        # Dependency on product_id and seller_id pairs from ProductListing
+        product_listing = pd.read_csv('ProductListing.csv')
+        row = random.randrange(product_listing.shape[0])
+        listing = product_listing.iloc[row]
+        product_id = int(listing.iloc[0])
+        seller_id = int(listing.iloc[1])
+        # Cart quantity is <= whichever is smaller between 10 and the item's inventory_count
+        quantity = random.randrange(min(int(listing.iloc[3]), 10))
+        saved_for_later = fake.pybool()
+        data.append([user_id, product_id, seller_id, quantity, saved_for_later])
+    # Make primary keysets unique
+    df = pd.DataFrame(data, columns=['user_id', 'product_id', 'seller_id', 'quantity', 'saved_for_later'])
+    df = df.drop_duplicates(subset=['user_id', 'product_id', 'seller_id'])
+    df.to_csv('CartItem.csv', index=False, header=False)
+    print(f'{df.shape[0]} of {num_cart_items} uniquely generated')
+    return
+
+# category has continuous category_id in num_categories
+def gen_category(num_categories):
+    with open('Category.csv', 'w') as f:
+        writer = get_csv_writer(f)
+        print('Category...', end=' ', flush=True)
+        for category_id in range(num_categories):
+            category_name = categories[category_id]
+            writer.writerow([category_id, category_name])
+        print(f'{num_categories} generated')
+    return    
+
+def gen_order_item(num_order_items):
+    print('OrderItem...', end=' ', flush=True)
+    data = []
+    for oid in range(num_order_items):
+        # divide by 10 to increase probability of multiple items per order_id
+        order_id = random.randrange(num_order_items//10)
+        # dependency on product_listing for quantity, quantity_price, and combinations of product_id and seller_id
+        product_listing = pd.read_csv('ProductListing.csv')
+        row = random.randrange(product_listing.shape[0])
+        listing = product_listing.iloc[row]
+        product_id = int(listing.iloc[0])
+        seller_id = int(listing.iloc[1])
+        # Order quantity is randomly <= whichever is smaller between 10 and the item's inventory_count
+        quantity = random.randrange(min(int(listing.iloc[3]), 10))
+        quantity_price = round(float(listing.iloc[2]) * quantity, 2)
+
+        is_fulfilled = fake.pybool()
+        data.append([order_id, product_id, seller_id, quantity, quantity_price, is_fulfilled])
+    # Make primary keysets unique
+    df = pd.DataFrame(data, columns=['order_id', 'product_id', 'seller_id', 'quantity', 'quantity_price', 'is_fulfilled'])
+    df = df.drop_duplicates(subset=['order_id', 'product_id', 'seller_id'])
+    df.to_csv('OrderItem.csv', index=False, header=False)
+    print(f'{df.shape[0]} of {num_order_items} uniquely generated')
+    return  
+
+def gen_order_summary(num_order_summaries):
+    print('OrderSummary...', end=' ', flush=True)
+    data = []
+    for oid in range(num_order_summaries):
+        # dependency on order_item for order_id
+        order_item = pd.read_csv('OrderItem.csv', names=['order_id', 'product_id', 'seller_id', 'quantity', 'quantity_price', 'is_fulfilled'])
+        row = random.randrange(order_item.shape[0])
+        order_id = order_item.iloc[row, 0]
+
+        user_id = random.randrange(num_accounts)
+        # indirect dependency on product_listing, direct dependency on order_item for item_quantity and total_cost
+        relevant_rows = order_item[order_item['order_id'] == order_id]
+        total_cost = relevant_rows['quantity_price'].sum()
+        item_quantity = relevant_rows['quantity'].sum()
+
+        datetime_placed = fake.date_time_this_year()
+        data.append([order_id, user_id, total_cost, item_quantity, datetime_placed])
+    # Make primary keysets unique
+    df = pd.DataFrame(data, columns=['order_id', 'user_id', 'total_cost', 'item_quantity', 'datetime_placed'])
+    df = df.drop_duplicates(subset=['order_id', 'user_id'])
+    df.to_csv('OrderSummary.csv', index=False, header=False)
+    print(f'{df.shape[0]} of {num_order_summaries} uniquely generated')
+    return  
+
+#product has continuous product_id in num_products
+def gen_product(num_products):
+    with open('Product.csv', 'w') as f:
+        writer = get_csv_writer(f)
+        print('Product...', end=' ', flush=True)
+        for product_id in range(num_products):
+            category_id = random.randrange(num_categories)
+            # use for product_name if commerce doesn't work fake.sentence(nb_words=4)[:-1]
+            #product_name = fake.commerce.productName()
+            product_name = fake.sentence(nb_words=4)[:-1]
+            product_description = fake.sentence(nb_words=12)[:-1]
+            #product_description = fake.commerce.productDescription()
+            image_url = fake.image_url
+            writer.writerow([product_id, category_id, product_name, product_description, image_url])
+        print(f'{num_products} generated')
+    return 
+
+def gen_product_listing(num_product_listings):
+    print('ProductListing...', end=' ', flush=True)
+    data = []
+    for uid in range(num_product_listings):
+        product_id = random.randrange(num_products)
+        seller_id = random.randrange(num_accounts//3)*3
+        price = fake.pydecimal(right_digits=2, positive=True, max_value=199.99)
+        inventory_count = random.randrange(1,250)
+        data.append([product_id, seller_id, price, inventory_count])
+    # Make primary keysets unique
+    df = pd.DataFrame(data, columns=['product_id', 'seller_id', 'price', 'inventory_count'])
+    df = df.drop_duplicates(subset=['product_id', 'seller_id'])
+    df.to_csv('ProductListing.csv', index=False, header=False)
+    print(f'{df.shape[0]} of {num_product_listings} uniquely generated')
+    return  
+
+def gen_product_reviews(num_product_reviews):
+    print('ProductReviews...', end=' ', flush=True)
+    data = []
+    for uid in range(num_product_reviews):
+        user_id = random.randrange(num_accounts)
+        product_id = random.randrange(num_products)
+        rating = random.randint(0, 9)
+        datetime = fake.date_time_this_year()
+        title = fake.catch_phrase()
+        description = fake.sentence(nb_words=9)[:-1]
+        if random.randint(0, 1):
+            edited_on = datetime + fake.time_delta()
+        else: 
+            edited_on = None
+        upvote_count = random.randrange(200)
+        data.append([user_id, product_id, rating, datetime, title, description, upvote_count, edited_on])
+    # Make primary keysets unique
+    df = pd.DataFrame(data, columns=['user_id', 'product_id', 'rating', 'datetime', 'title', 'description', 'upvote_count', 'edited_on'])
+    df = df.drop_duplicates(subset=['user_id', 'product_id'])
+    df.to_csv('ProductReviews.csv', index=False, header=False)
+    print(f'{df.shape[0]} of {num_product_reviews} uniquely generated')
+    return  
+
+def gen_seller_reviews(num_seller_reviews):
+    print('SellerReviews...', end=' ', flush=True)
+    data = []
+    for uid in range(num_seller_reviews):
+        user_id = random.randrange(num_accounts)
+        seller_id = random.randrange(num_accounts//3)*3
+        rating = random.randint(0, 9)
+        datetime = fake.date_time_this_year()
+        title = fake.catch_phrase()
+        description = fake.sentence(nb_words=9)[:-1]
+        if random.randint(0, 1):
+            edited_on = datetime + fake.time_delta()
+        else: 
+            edited_on = None
+        upvote_count = random.randrange(200)
+        data.append([user_id, seller_id, rating, datetime, title, description, upvote_count, edited_on])
+    # Make primary keysets unique
+    df = pd.DataFrame(data, columns=['user_id', 'seller_id', 'rating', 'datetime', 'title', 'description', 'upvote_count', 'edited_on'])
+    df = df.drop_duplicates(subset=['user_id', 'seller_id'])
+    df.to_csv('SellerReviews.csv', index=False, header=False)
+    print(f'{df.shape[0]} of {num_seller_reviews} uniquely generated')
+    return  
+
+# Populate CSV files
+# Run in order to propagate changes between dependent files
+# gen_account(num_accounts)
+# gen_category(num_categories)
+# gen_product(num_products)
+# gen_product_listing(num_products*2)
+# gen_cart_item(num_accounts*2)
+# gen_order_item(num_accounts*2)
+# gen_order_summary(num_accounts)
+# gen_product_reviews(num_products*3)
+gen_seller_reviews(num_accounts*3)
