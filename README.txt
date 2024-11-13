@@ -77,3 +77,9 @@ MS4 Demo Video:
 - Tested functions to ensure unique keys and valid cross-referencing for all tables with dependencies (guarenteeing there are no foreign key lookup errors). 
 - Created realistic data for Category, Account, CartItem, OrderItem, OrderSummary, and ProductListing. 
 - Developing more realistic product images, descriptions, titles, and reviews. 
+
+-Products (Kendi)
+-Changed view from a singular table to each product in a tile 
+-Added ‘back to products’ and ‘add to cart’ buttons
+-Listing products by category
+-Search and filter functionality
