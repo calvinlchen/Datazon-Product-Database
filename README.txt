@@ -4,7 +4,7 @@ We chose the standard project option.
 GitLab Repo: https://gitlab.oit.duke.edu/gkm14/mini-amazon-skeleton-24-fall/-/tree/main
 
 - table creation/load files are located in /db
-- sample .csv data are in /db/data
+- generated .csv data are in /db/generated
 - controllers are in /app
 - .html frontend files are in /app/templates
 - SQL/python models are in /app/models
@@ -55,3 +55,12 @@ MS3 Demo Video: https://drive.google.com/file/d/11hGppzEhvCwFEytB1uziwNu_AWdshFE
 -Develpoed the models that were necessay to run the required 5 queries.
 -Created the routing to connect the API endpoints to frontend.
 -Updated the blueprint on __init__.py to run the controllers.
+
+================================================================
+
+-Cart & Order (Johan)
+-Developed the code where the user can change the saved for later status from the cart item.
+-On the frontend, separate the Main Cart and Saved For Later Cart.
+-Display the total cost of all the items that are in the Main Cart.
+-Sorted the Order Summary table in descending order based on datetime.
+-Created the index page and the navigation bar to quickly navigate to different web pages much more quickly.
