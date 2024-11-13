@@ -63,7 +63,7 @@ Summary of progress up to MILESTONE 4:
 Code for creating/populating a larger database: https://gitlab.oit.duke.edu/gkm14/mini-amazon-skeleton-24-fall/-/tree/main/db/generated?ref_type=heads
 Reference gen_csv.py in the linked folder.
 
-MS4 Demo Video: 
+MS4 Demo Video: https://drive.google.com/file/d/1MpTzeCNHUBGxL6toV0O-00cb3AREvKRk/view?usp=drive_link
 
 -Cart & Order (Johan)
 -Developed the code where the user can change the saved for later status from the cart item.
@@ -83,3 +83,24 @@ MS4 Demo Video:
 -Added ‘back to products’ and ‘add to cart’ buttons
 -Listing products by category
 -Search and filter functionality
+
+
+- Reviews/Social (Calvin Chen)
+- Quick retrieval of reviews written by a user
+- Updated review-details display formatting: neatly presented layout of star rating, review title, review description, date written/edited, and upvote count.
+- converting 0-9 “rating” integer value to a visual star-based representation (0.5 stars through 5.0 stars)
+- filter to only show top 5, 15, 50, etc. reviews
+- sort results by either most recently posted or most upvoted
+- UPVOTE SYSTEM:
+- Two new tables to store which users have upvoted which reviews
+- Live querying of upvote count, to retrieve most recent value
+- Dynamic UI changes (button text, site text) to reflect whether a user has upvoted a review or not
+- Rate-limiting: max of 100 upvote additions/removals per minute from a given IP.
+- FUTURE IMPLEMENTATIONS:
+- Add reviews list to product and user pages
+- Determine who is the current user based on login, and present features accordingly:
+- Will not allow a user to write multiple reviews for a single product or seller.
+- Will not allow a user to write reviews on himself or a product he is selling.
+- Upvote tracking. Each user can only upvote a review once.
+- Enable user to write reviews and delete reviews that they have written
+
