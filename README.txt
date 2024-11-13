@@ -58,9 +58,22 @@ MS3 Demo Video: https://drive.google.com/file/d/11hGppzEhvCwFEytB1uziwNu_AWdshFE
 
 ================================================================
 
+Summary of progress up to MILESTONE 4:
+
+Code for creating/populating a larger database: https://gitlab.oit.duke.edu/gkm14/mini-amazon-skeleton-24-fall/-/tree/main/db/generated?ref_type=heads
+Reference gen_csv.py in the linked folder.
+
+MS4 Demo Video: 
+
 -Cart & Order (Johan)
 -Developed the code where the user can change the saved for later status from the cart item.
 -On the frontend, separate the Main Cart and Saved For Later Cart.
 -Display the total cost of all the items that are in the Main Cart.
 -Sorted the Order Summary table in descending order based on datetime.
 -Created the index page and the navigation bar to quickly navigate to different web pages much more quickly.
+
+- Database Extension & Sellers (Ashley)
+- Developed functions to generate large amounts of fake data for all tables in our database.
+- Tested functions to ensure unique keys and valid cross-referencing for all tables with dependencies (guarenteeing there are no foreign key lookup errors). 
+- Created realistic data for Category, Account, CartItem, OrderItem, OrderSummary, and ProductListing. 
+- Developing more realistic product images, descriptions, titles, and reviews. 
