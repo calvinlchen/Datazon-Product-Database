@@ -70,6 +70,7 @@ CREATE TABLE OrderSummary(
     PRIMARY KEY (order_id, user_id)
 );
 
+
 CREATE TABLE OrderItem(
     order_id INT NOT NULL,
     product_id INT NOT NULL,
