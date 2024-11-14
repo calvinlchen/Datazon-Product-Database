@@ -104,3 +104,12 @@ MS4 Demo Video: https://drive.google.com/file/d/1MpTzeCNHUBGxL6toV0O-00cb3AREvKR
 - Upvote tracking. Each user can only upvote a review once.
 - Enable user to write reviews and delete reviews that they have written
 
+User(Raydon)
+- Developing the user profile feature, allowing users to update personal information such as name, email, and profile picture.
+FUTURE WORK
+-Set up validation checks to ensure data accuracy and prevent unauthorized changes.
+-Improve profile customization options for a more personalized user experience.
+-Add account recovery options for forgotten passwords 
+
+
+
