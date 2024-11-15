@@ -3,6 +3,14 @@ Team Name: DataDawgs
 We chose the standard project option. 
 GitLab Repo: https://gitlab.oit.duke.edu/gkm14/mini-amazon-skeleton-24-fall/-/tree/main
 
+- table creation/load files are located in /db
+- generated .csv data are in /db/generated
+- controllers are in /app
+- .html frontend files are in /app/templates
+- SQL/python models are in /app/models
+
+================================================================
+
 Team Members & Roles: 
 - Sellers (Inventory & Order Fulfillment): Ashley Wilson
 - Social (Feedback & Messaging): Calvin Chen
@@ -10,7 +18,10 @@ Team Members & Roles:
 - Users (Accounts & Purchases): Raydon Muregi
 - Carts (Carts & Orders): Johan Nino Espino
 
-Summary of progress since the last milestone: 
+================================================================
+
+Summary of progress up to MILESTONE 2:
+
 - Sellers (Ashley)
     Read through all project files, installed current skeleton, and developed a plan for database and website design relating to all Sellers features. 
     Merged user flow charts created for individual sections into one coherent diagram that maps out all website pages and functionalities.
@@ -21,11 +32,84 @@ Summary of progress since the last milestone:
 - Users (Raydon)
     Read through the details of the standard project. installed the skeleton. Created a user flow chart for Accounts & Purchases. 
 - Carts (Johan)
-    Helped developed the schema. Created the queries in sql. Made the csv files. Made all the models, controllers, and templetes that were necessary for this milestone.
+    Cloned the project files and installed the skeleton. Read the details of the of the standard project. Created a user flow chart and the schema for the Carts functionality.
 
-MS3
-Summary of progress since the last milestone: 
--Frontend(Raydon & Johan)
+================================================================
+
+Summary of progress up to MILESTONE 3:
+
+MS3 Demo Video: https://drive.google.com/file/d/11hGppzEhvCwFEytB1uziwNu_AWdshFE_/view?usp=sharing
+
+-Frontend (Raydon & Johan)
 -Developed the frontend components in HTML to facilitate user interaction with the backend APIs.
 -Collaborated in the successful integration and consumption of the five key API endpoints.
 -Streamlined project structure and resolved merge conflicts to ensure a cohesive codebase.
+
+-Database (Johan, Calvin, Ashley, Kendi)
+-Unified and normalized all schema outlined in Milestone 2. 
+-Wrote SQL queries and create table statements for the newly defined schemata.
+-Created the CSV files to test queries and display data onto frontend.
+-Updated the create.sql and load.sql based on our schema.
+
+-Backend (Johan, Calvin, Kendi)
+-Develpoed the models that were necessay to run the required 5 queries.
+-Created the routing to connect the API endpoints to frontend.
+-Updated the blueprint on __init__.py to run the controllers.
+
+================================================================
+
+Summary of progress up to MILESTONE 4:
+
+Code for creating/populating a larger database: https://gitlab.oit.duke.edu/gkm14/mini-amazon-skeleton-24-fall/-/tree/main/db/generated?ref_type=heads
+Reference gen_csv.py in the linked folder.
+
+MS4 Demo Video: https://drive.google.com/file/d/1MpTzeCNHUBGxL6toV0O-00cb3AREvKRk/view?usp=drive_link
+
+-Cart & Order (Johan)
+-Developed the code where the user can change the saved for later status from the cart item.
+-On the frontend, separate the Main Cart and Saved For Later Cart.
+-Display the total cost of all the items that are in the Main Cart.
+-Sorted the Order Summary table in descending order based on datetime.
+-Created the index page and the navigation bar to quickly navigate to different web pages much more quickly.
+
+- Database Extension & Sellers (Ashley)
+- Developed functions to generate large amounts of fake data for all tables in our database.
+- Tested functions to ensure unique keys and valid cross-referencing for all tables with dependencies (guarenteeing there are no foreign key lookup errors). 
+- Created realistic data for Category, Account, CartItem, OrderItem, OrderSummary, and ProductListing. 
+- Developing more realistic product images, descriptions, titles, and reviews. 
+
+-Products (Kendi)
+-Changed view from a singular table to each product in a tile 
+-Added ‘back to products’ and ‘add to cart’ buttons
+-Listing products by category
+-Search and filter functionality
+
+
+- Reviews/Social (Calvin Chen)
+- Quick retrieval of reviews written by a user
+- Updated review-details display formatting: neatly presented layout of star rating, review title, review description, date written/edited, and upvote count.
+- converting 0-9 “rating” integer value to a visual star-based representation (0.5 stars through 5.0 stars)
+- filter to only show top 5, 15, 50, etc. reviews
+- sort results by either most recently posted or most upvoted
+- UPVOTE SYSTEM:
+- Two new tables to store which users have upvoted which reviews
+- Live querying of upvote count, to retrieve most recent value
+- Dynamic UI changes (button text, site text) to reflect whether a user has upvoted a review or not
+- Rate-limiting: max of 100 upvote additions/removals per minute from a given IP.
+- FUTURE IMPLEMENTATIONS:
+- Add reviews list to product and user pages
+- Determine who is the current user based on login, and present features accordingly:
+- Will not allow a user to write multiple reviews for a single product or seller.
+- Will not allow a user to write reviews on himself or a product he is selling.
+- Upvote tracking. Each user can only upvote a review once.
+- Enable user to write reviews and delete reviews that they have written
+
+User(Raydon)
+- Developing the user profile feature, allowing users to update personal information such as name, email, and profile picture.
+FUTURE WORK
+-Set up validation checks to ensure data accuracy and prevent unauthorized changes.
+-Improve profile customization options for a more personalized user experience.
+-Add account recovery options for forgotten passwords 
+
+
+

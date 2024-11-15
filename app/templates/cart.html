@@ -5,55 +5,152 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cart Guru</title>
     <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <style>
         body {
-            padding: 20px;
             font-family: Arial, sans-serif;
         }
-        h2 {
-            margin-top: 20px;
+        .main-content {
+            padding: 20px;
+            margin-top: 70px;
         }
-        .container {
-            margin-bottom: 40px;
+        .toggle-btn {
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .move-to-sfl {
+            background-color: #007bff;
+        }
+        .move-to-cart {
+            background-color: #28a745;
+        }
+        .total-cost {
+            font-size: 1.2em;
+            font-weight: bold;
         }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <h2>Carts Guru: Find items in the cart for a user</h2>
-        <form class="form-inline" action="/cart" method="GET">
-            <input id="cartUserID" name="user_id" class="form-control mr-sm-2" type="text" placeholder="Enter User ID" aria-label="User ID" required>
-            <button class="btn btn-outline-success" type="submit">Show Cart</button>
-        </form>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">DataZon</a>
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-toggle="collapse"
+                data-target="#navbarNav"
+                aria-controls="navbarNav"
+                aria-expanded="false"
+                aria-label="Toggle navigation"
+            >
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a class="nav-link" href="/order">Order</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/product">Product</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/cart">Cart</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/seller">Inventory</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/social">Review</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
 
-        <br>
+    <div class="main-content">
+        <div class="container">
+            <h2>Carts Guru: Find items in the cart for a user</h2>
+            <form class="form-inline" action="/cart" method="GET">
+                <input id="cartUserID" name="user_id" class="form-control mr-sm-2" type="text" placeholder="Enter User ID" aria-label="User ID" required>
+                <button class="btn btn-outline-success" type="submit">Show Cart</button>
+            </form>
 
-        {% if carts %}
-        <table class='table table-hover table-bordered container'>
-            <thead class="thead-dark">
-                <tr>
-                    <th scope="col">Product</th>
-                    <th scope="col">Seller</th>
-                    <th scope="col">Product Description</th>
-                    <th scope="col">Quantity</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for cart in carts %}
+            <br>
+
+            {% if carts %}
+            <h3>Items in Cart</h3>
+            <table class="table table-hover table-bordered container">
+                <thead class="thead-dark">
                     <tr>
-                        <td>{{ cart.product_name }}</td>
-                        <td>{{ cart.seller_name }}</td>
-                        <td>{{ cart.product_description }}</td>
-                        <td>{{ cart.quantity }}</td>
+                        <th scope="col">Product</th>
+                        <th scope="col">Seller</th>
+                        <th scope="col">Product Description</th>
+                        <th scope="col">Quantity</th>
+                        <th scope="col">Price Per Item</th>
+                        <th scope="col">Actions</th>
                     </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        {% else %}
-        <p>No items found in this user's cart.</p>
-        {% endif %}
+                </thead>
+                <tbody>
+                    {% for cart in carts %}
+                        {% if not cart.saved_for_later %}
+                        <tr>
+                            <td>{{ cart.product_name }}</td>
+                            <td>{{ cart.seller_name }}</td>
+                            <td>{{ cart.product_description }}</td>
+                            <td>{{ cart.quantity }}</td>
+                            <td>${{ cart.price }}</td>
+                            <td>
+                                <form action="/cart/update_sfl" method="POST" style="display:inline;">
+                                    <input type="hidden" name="user_id" value="{{ cart.user_id }}">
+                                    <input type="hidden" name="product_id" value="{{ cart.product_id }}">
+                                    <input type="hidden" name="seller_id" value="{{ cart.seller_id }}">
+                                    <button type="submit" class="toggle-btn move-to-sfl">Move to Saved For Later</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <p class="total-cost">Total Cost: ${{ total_cost }}</p>
+
+            <h3>Saved for Later</h3>
+            <table class="table table-hover table-bordered container">
+                <thead class="thead-dark">
+                    <tr>
+                        <th scope="col">Product</th>
+                        <th scope="col">Seller</th>
+                        <th scope="col">Product Description</th>
+                        <th scope="col">Quantity</th>
+                        <th scope="col">Price Per Item</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cart in carts %}
+                        {% if cart.saved_for_later %}
+                        <tr>
+                            <td>{{ cart.product_name }}</td>
+                            <td>{{ cart.seller_name }}</td>
+                            <td>{{ cart.product_description }}</td>
+                            <td>{{ cart.quantity }}</td>
+                            <td>${{ cart.price }}</td>
+                            <td>
+                                <form action="/cart/update_sfl" method="POST" style="display:inline;">
+                                    <input type="hidden" name="user_id" value="{{ cart.user_id }}">
+                                    <input type="hidden" name="product_id" value="{{ cart.product_id }}">
+                                    <input type="hidden" name="seller_id" value="{{ cart.seller_id }}">
+                                    <button type="submit" class="toggle-btn move-to-cart">Move to Cart</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No items found in this user's cart.</p>
+            {% endif %}
+        </div>
     </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>

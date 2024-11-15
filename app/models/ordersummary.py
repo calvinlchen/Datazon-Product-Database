@@ -13,7 +13,8 @@ class Ordersummary:
         rows = app.db.execute('''
         SELECT order_id, user_id, total_cost, item_quantity, datetime_placed
         FROM OrderSummary
-        WHERE user_id = :user_id''',
+        WHERE user_id = :user_id
+        ORDER BY datetime_placed DESC''',
         user_id = user_id)
         return [Ordersummary(*row) for row in rows] if rows else []
 
@@ -21,6 +22,7 @@ class Ordersummary:
     def ordersummary_getall():
         rows = app.db.execute('''
         SELECT order_id, user_id, total_cost, item_quantity, datetime_placed
-        FROM OrderSummary''')
+        FROM OrderSummary
+        ORDER BY datetime_placed DESC''')
         return [Ordersummary(*row) for row in rows] if rows else []
  
