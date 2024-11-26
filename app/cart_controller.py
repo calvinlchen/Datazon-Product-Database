@@ -49,4 +49,3 @@ def update_quantity():
         else:
             flash(message, 'success')
     return redirect(url_for('cart_controller.cart', user_id=user_id))
-
