@@ -70,6 +70,7 @@ CREATE TABLE OrderSummary(
     PRIMARY KEY (order_id, user_id)
 );
 
+
 CREATE TABLE OrderItem(
     order_id INT NOT NULL,
     product_id INT NOT NULL,
@@ -137,5 +138,13 @@ CREATE TABLE SellerReviewUpvote(
     FOREIGN KEY (reviewer_id) REFERENCES Account(user_id),
     FOREIGN KEY (seller_id) REFERENCES Account(user_id),
     FOREIGN KEY (upvoter_id) REFERENCES Account(user_id)
+);
+
+CREATE TABLE Users (
+    id SERIAL PRIMARY KEY,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    firstname VARCHAR(255) NOT NULL,
+    lastname VARCHAR(255) NOT NULL
 );
 
