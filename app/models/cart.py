@@ -1,6 +1,5 @@
 from flask import current_app as app
 
-
 class Cart:
     def __init__(self, user_id, product_id, seller_id, product_name, seller_name, product_description, quantity, price, saved_for_later):
         self.user_id = user_id
@@ -45,3 +44,38 @@ class Cart:
         product_id = product_id,
         seller_id = seller_id)
         return
+
+    @staticmethod
+    def delete_cart_item(user_id, product_id, seller_id):
+        app.db.execute('''
+        DELETE FROM CartItem
+        WHERE user_id = :user_id AND product_id = :product_id AND seller_id = :seller_id''',
+        user_id = user_id,
+        product_id = product_id,
+        seller_id = seller_id)
+        return
+
+    @staticmethod
+    def update_item_quantity(user_id, product_id, seller_id, updated_quantity):
+        rows = app.db.execute('''
+        SELECT PL.inventory_count
+        FROM ProductListing PL
+        WHERE PL.product_id = :product_id AND PL.seller_id = :seller_id''',
+        product_id=product_id,
+        seller_id=seller_id)
+        if not rows:
+            return False, "Invalid product or seller."
+        inventory_count = rows[0][0]
+        if updated_quantity < 0:
+            return False, "Quantity must be at least 0."
+        elif updated_quantity > inventory_count:
+            return False, f"Quantity exceeds inventory limit of {inventory_count}."
+        app.db.execute('''
+        UPDATE CartItem
+        SET quantity = :updated_quantity
+        WHERE user_id = :user_id AND product_id = :product_id AND seller_id = :seller_id''',
+        user_id=user_id,
+        product_id=product_id,
+        seller_id=seller_id,
+        updated_quantity=updated_quantity) 
+        return True, "Quantity updated successfully."
