@@ -79,3 +79,15 @@ class Cart:
         seller_id=seller_id,
         updated_quantity=updated_quantity) 
         return True, "Quantity updated successfully."
+
+    @staticmethod
+    def cart_checkout(user_id):
+        rows = app.db.execute('''
+        SELECT C.user_id, C.product_id, C.seller_id, P.product_name, A.full_name AS seller_name, P.product_description, C.quantity, PL.price, C.saved_for_later
+        FROM CartItem C
+        JOIN Product P ON C.product_id = P.product_id
+        JOIN Account A ON C.seller_id = A.user_id
+        JOIN ProductListing PL ON C.product_id = PL.product_id AND C.seller_id = PL.seller_id
+        WHERE C.user_id = :user_id AND saved_for_later = False''',
+        user_id = user_id)
+        return [Cart(*row) for row in rows] if rows else []
