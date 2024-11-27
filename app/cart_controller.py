@@ -49,3 +49,15 @@ def update_quantity():
         else:
             flash(message, 'success')
     return redirect(url_for('cart_controller.cart', user_id=user_id))
+
+@bp.route('/cart/checkout', methods = ["GET"])
+def checkout():
+    user_id = request.args.get('user_id')
+    checkout_items = []
+    total_cost = 0
+    if user_id:
+        checkout_items = Cart.cart_checkout(int(user_id))
+        total_cost = 0
+        for items in checkout_items:
+            total_cost += items.price * items.quantity
+    return render_template('checkout.html', checkout_items = checkout_items, total_cost = total_cost, user_id = user_id)
