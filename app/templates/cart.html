@@ -24,6 +24,12 @@
         .alert {
             margin-top: 20px;
         }
+        .checkout-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+        }
     </style>
 </head>
 <body>
@@ -124,7 +130,13 @@
                 </tbody>
             </table>
 
-            <p class="total-cost">Total Cost: ${{ total_cost }}</p>
+            <div class="checkout-section">
+                <p class="total-cost">Total Cost: ${{ total_cost }}</p>
+                <form action="/cart/checkout" method="GET">
+                    <input type="hidden" name="user_id" value="{{ carts[0].user_id if carts else '' }}">
+                    <button type="submit" class="btn btn-primary">Checkout</button>
+                </form>
+            </div>
 
             <h3>Saved for Later</h3>
             <table class="table table-hover table-bordered container">
