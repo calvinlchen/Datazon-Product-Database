@@ -42,4 +42,7 @@ def create_app():
     from .review_controller import bp as review_bp
     app.register_blueprint(review_bp)
 
+    from .account_controller import bp as account_bp
+    app.register_blueprint(account_bp)
+
     return app
