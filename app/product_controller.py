@@ -1,5 +1,6 @@
-from flask import Blueprint, request, render_template
+from flask import Blueprint, request, render_template, redirect, url_for, jsonify, flash
 from .models.product import Product
+from .models.cart import Cart
 
 bp = Blueprint('product_controller', __name__)
 
@@ -57,3 +58,15 @@ def index():
 
     return render_template('products.html', categories=categories, products=products)
 
+@bp.route('/product/add_to_cart', methods=["POST"])
+def add_to_cart():
+    user_id = request.form.get('user_id')
+    product_id = request.form.get('product_id')
+    seller_id = request.form.get('seller_id')
+    quantity = request.form.get('quantity')
+    success, message = Cart.add_cart_item(int(user_id), int(product_id), int(seller_id), int(quantity))
+    if success:
+        flash(message, "success")
+    else:
+        flash(message, "danger")
+    return redirect(url_for('product_controller.product'))
