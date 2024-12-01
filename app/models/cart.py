@@ -66,8 +66,8 @@ class Cart:
         if not rows:
             return False, "Invalid product or seller."
         inventory_count = rows[0][0]
-        if updated_quantity < 0:
-            return False, "Quantity must be at least 0."
+        if updated_quantity <= 0:
+            return False, "Quantity must be greater than 0."
         elif updated_quantity > inventory_count:
             return False, f"Quantity exceeds inventory limit of {inventory_count}."
         app.db.execute('''
@@ -91,3 +91,43 @@ class Cart:
         WHERE C.user_id = :user_id AND saved_for_later = False''',
         user_id = user_id)
         return [Cart(*row) for row in rows] if rows else []
+
+    @staticmethod
+    def add_cart_item(user_id, product_id, seller_id, quantity):
+        user_exists = app.db.execute('''
+        SELECT *
+        FROM Account
+        WHERE user_id = :user_id''', 
+        user_id = user_id)
+        if not user_exists:
+            return False, "User ID does not exist."
+        if quantity <= 0:
+            return False, "Quantity must be greater than 0."
+        rows = app.db.execute('''
+        SELECT PL.inventory_count
+        FROM ProductListing PL
+        WHERE PL.product_id = :product_id AND PL.seller_id = :seller_id''',
+        product_id = product_id,
+        seller_id = seller_id)
+        if not rows:
+            return False, "Product or seller does not exist."
+        inventory_count = rows[0][0]
+        if quantity > inventory_count:
+            return False, f"Requested quantity exceeds available inventory ({inventory_count})."
+        existing_rows = app.db.execute('''
+        SELECT *
+        FROM CartItem
+        WHERE user_id = :user_id AND product_id = :product_id AND seller_id = :seller_id''',
+        user_id = user_id,
+        product_id = product_id,
+        seller_id = seller_id)
+        if existing_rows:
+            return False, "Product from the same seller is already in your cart."
+        app.db.execute('''
+        INSERT INTO CartItem (user_id, product_id, seller_id, quantity, saved_for_later)
+        VALUES (:user_id, :product_id, :seller_id, :quantity, False)''',
+        user_id = user_id,
+        product_id = product_id,
+        seller_id = seller_id,
+        quantity = quantity)
+        return True, "Item successfully added to cart."
