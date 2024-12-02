@@ -133,7 +133,7 @@
 
             <div class="checkout-section">
                 <p class="total-cost">Total Cost: ${{ total_cost }}</p>
-                <form action="/cart/checkout" method="GET">
+                <form action="/checkout" method="GET">
                     <input type="hidden" name="user_id" value="{{ carts[0].user_id if carts else '' }}">
                     <button type="submit" class="btn btn-primary">Checkout</button>
                 </form>
