@@ -58,7 +58,10 @@ def gen_cart_item(num_cart_items):
         product_id = int(listing.iloc[0])
         seller_id = int(listing.iloc[1])
         # Cart quantity is <= whichever is smaller between 10 and the item's inventory_count
-        quantity = random.randrange(min(int(listing.iloc[3]), 10))
+        max_quantity = min(int(listing.iloc[3]), 10)
+        # bias quantities towards lower nums with min=5, max=199
+        quantity = int(1 + (max_quantity - 1) * pow(random.random(), 2))
+        # quantity = random.randint(1, min(int(listing.iloc[3]), 10))
         saved_for_later = fake.pybool()
         data.append([user_id, product_id, seller_id, quantity, saved_for_later])
     # Make primary keysets unique
@@ -79,29 +82,31 @@ def gen_category(num_categories):
         print(f'{num_categories} generated')
     return    
 
-def gen_order_item(num_order_items):
+def gen_order_item(num_order_summaries):
     print('OrderItem...', end=' ', flush=True)
     data = []
     product_listing = pd.read_csv('ProductListing.csv')
-    for oid in range(num_order_items):
-        # divide by 10 to increase probability of multiple items per order_id
-        order_id = random.randrange(num_order_items//10)
-        # dependency on product_listing for quantity, quantity_price, and combinations of product_id and seller_id
-        row = random.randrange(product_listing.shape[0])
-        listing = product_listing.iloc[row]
-        product_id = int(listing.iloc[0])
-        seller_id = int(listing.iloc[1])
-        # Order quantity is randomly <= whichever is smaller between 10 and the item's inventory_count
-        quantity = random.randrange(min(int(listing.iloc[3]), 10))
-        quantity_price = round(float(listing.iloc[2]) * quantity, 2)
-
-        is_fulfilled = fake.pybool()
-        data.append([order_id, product_id, seller_id, quantity, quantity_price, is_fulfilled])
+    for order_id in range(num_order_summaries):
+        # ensure each order_id maps to 1-10 items
+        for i in range(random.randint(1, 10)):
+            # dependency on product_listing for quantity, quantity_price, and combinations of product_id and seller_id
+            row = random.randrange(product_listing.shape[0])
+            listing = product_listing.iloc[row]
+            product_id = int(listing.iloc[0])
+            seller_id = int(listing.iloc[1])
+            # Order quantity is randomly <= whichever is smaller between 10 and the item's inventory_count
+            max_quantity = min(int(listing.iloc[3]), 10)
+            # bias quantities towards lower nums with min=5, max=199
+            quantity = int(1 + (max_quantity - 1) * pow(random.random(), 2))
+            quantity_price = round(float(listing.iloc[2]) * quantity, 2)
+            is_fulfilled = fake.pybool()
+            data.append([order_id, product_id, seller_id, quantity, quantity_price, is_fulfilled])
     # Make primary keysets unique
     df = pd.DataFrame(data, columns=['order_id', 'product_id', 'seller_id', 'quantity', 'quantity_price', 'is_fulfilled'])
+    og_shape = df.shape[0]
     df = df.drop_duplicates(subset=['order_id', 'product_id', 'seller_id'])
     df.to_csv('OrderItem.csv', index=False, header=False)
-    print(f'{df.shape[0]} of {num_order_items} uniquely generated')
+    print(f'{df.shape[0]} of {og_shape} uniquely generated')
     return  
 
 def gen_order_summary(num_order_summaries):
@@ -115,7 +120,7 @@ def gen_order_summary(num_order_summaries):
         user_id = random.randrange(num_accounts)
         # indirect dependency on product_listing, direct dependency on order_item for item_quantity and total_cost
         relevant_rows = order_item[order_item['order_id'] == order_id]
-        total_cost = relevant_rows['quantity_price'].sum()
+        total_cost = round(relevant_rows['quantity_price'].sum(), 2)
         item_quantity = relevant_rows['quantity'].sum()
 
         datetime_placed = fake.date_time_this_year()
@@ -207,14 +212,15 @@ def gen_seller_reviews(num_seller_reviews):
     print(f'{df.shape[0]} of {num_seller_reviews} uniquely generated')
     return  
 
-# Populate CSV files
-# Run in order to propagate changes between dependent files
+# # Populate CSV files
+# # Run in order to propagate changes between dependent files
 # gen_account(num_accounts)
 # gen_category(num_categories)
 # gen_product(num_products)
 # gen_product_listing(num_products*2)
 # gen_cart_item(num_accounts*2)
-# gen_order_item(num_accounts*5)
+# # order_item and order_summary must keep the same # for their parameter
+# gen_order_item(num_accounts)
 # gen_order_summary(num_accounts)
 # gen_product_reviews(num_products*10)
 # gen_seller_reviews(num_accounts*10)
@@ -222,3 +228,12 @@ def gen_seller_reviews(num_seller_reviews):
 # Test price distribution
 # pl = pd.read_csv('ProductListing.csv', names=['product_id', 'seller_id', 'price', 'inventory_count'])
 # print(pl['price'].describe())
+
+# Test table item quantities
+# print("ProductListing rows with 0 inventory_count", pl[pl['inventory_count']==0].shape[0])
+# ci = pd.read_csv('CartItem.csv', names=['user_id', 'product_id', 'seller_id', 'quantity', 'saved_for_later'])
+# print("CartItem rows with 0 quantity", ci[ci['quantity']==0].shape[0])
+# oi = pd.read_csv('OrderItem.csv', names=['order_id', 'product_id', 'seller_id', 'quantity', 'quantity_price', 'is_fulfilled'])
+# print("OrderItem rows with 0 quantity", oi[oi['quantity']==0].shape[0])
+# os = pd.read_csv('OrderSummary.csv', names=['order_id', 'user_id', 'total_cost', 'item_quantity', 'datetime_placed'])
+# print("OrderSummary rows with 0 quantity", os[os['item_quantity']==0].shape[0])
