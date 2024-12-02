@@ -67,7 +67,7 @@ CREATE TABLE OrderSummary(
     total_cost DECIMAL (9,2) NOT NULL CHECK (total_cost >= 0),
     item_quantity INT NOT NULL CHECK (item_quantity >= 0),
     datetime_placed timestamp without time zone NOT NULL DEFAULT (current_timestamp AT TIME ZONE 'UTC'),
-    PRIMARY KEY (order_id, user_id)
+    PRIMARY KEY (order_id)
 );
 
 

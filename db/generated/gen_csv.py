@@ -48,11 +48,11 @@ def gen_account(num_accounts):
 
 def gen_cart_item(num_cart_items):
     print('CartItem...', end=' ', flush=True)
+    product_listing = pd.read_csv('ProductListing.csv')
     data = []
     for uid in range(num_cart_items):
         user_id = random.randrange(num_accounts)
         # Dependency on product_id and seller_id pairs from ProductListing
-        product_listing = pd.read_csv('ProductListing.csv')
         row = random.randrange(product_listing.shape[0])
         listing = product_listing.iloc[row]
         product_id = int(listing.iloc[0])
@@ -82,11 +82,11 @@ def gen_category(num_categories):
 def gen_order_item(num_order_items):
     print('OrderItem...', end=' ', flush=True)
     data = []
+    product_listing = pd.read_csv('ProductListing.csv')
     for oid in range(num_order_items):
         # divide by 10 to increase probability of multiple items per order_id
         order_id = random.randrange(num_order_items//10)
         # dependency on product_listing for quantity, quantity_price, and combinations of product_id and seller_id
-        product_listing = pd.read_csv('ProductListing.csv')
         row = random.randrange(product_listing.shape[0])
         listing = product_listing.iloc[row]
         product_id = int(listing.iloc[0])
@@ -107,12 +107,11 @@ def gen_order_item(num_order_items):
 def gen_order_summary(num_order_summaries):
     print('OrderSummary...', end=' ', flush=True)
     data = []
-    for oid in range(num_order_summaries):
+    order_item = pd.read_csv('OrderItem.csv', names=['order_id', 'product_id', 'seller_id', 'quantity', 'quantity_price', 'is_fulfilled'])
+    for order_id in range(num_order_summaries):
         # dependency on order_item for order_id
-        order_item = pd.read_csv('OrderItem.csv', names=['order_id', 'product_id', 'seller_id', 'quantity', 'quantity_price', 'is_fulfilled'])
-        row = random.randrange(order_item.shape[0])
-        order_id = order_item.iloc[row, 0]
-
+        # row = random.randrange(order_item.shape[0])
+        # order_id = order_item.iloc[row, 0]
         user_id = random.randrange(num_accounts)
         # indirect dependency on product_listing, direct dependency on order_item for item_quantity and total_cost
         relevant_rows = order_item[order_item['order_id'] == order_id]
@@ -123,7 +122,7 @@ def gen_order_summary(num_order_summaries):
         data.append([order_id, user_id, total_cost, item_quantity, datetime_placed])
     # Make primary keysets unique
     df = pd.DataFrame(data, columns=['order_id', 'user_id', 'total_cost', 'item_quantity', 'datetime_placed'])
-    df = df.drop_duplicates(subset=['order_id', 'user_id'])
+    df = df.drop_duplicates(subset=['order_id'])
     df.to_csv('OrderSummary.csv', index=False, header=False)
     print(f'{df.shape[0]} of {num_order_summaries} uniquely generated')
     return  
@@ -135,7 +134,6 @@ def gen_product(num_products):
         print('Product...', end=' ', flush=True)
         for product_id in range(num_products):
             category_id = random.randrange(num_categories)
-            # use for product_name if commerce doesn't work fake.sentence(nb_words=4)[:-1]
             #product_name = fake.commerce.productName()
             product_name = fake.sentence(nb_words=4)[:-1]
             product_description = fake.sentence(nb_words=12)[:-1]
@@ -151,7 +149,8 @@ def gen_product_listing(num_product_listings):
     for uid in range(num_product_listings):
         product_id = random.randrange(num_products)
         seller_id = random.randrange(num_accounts//3)*3
-        price = fake.pydecimal(right_digits=2, positive=True, max_value=199.99)
+        # bias prices towards lower nums with min=5, max=199
+        price = round(5 + (199 - 5) * pow(random.random(), 3), 2)
         inventory_count = random.randrange(1,250)
         data.append([product_id, seller_id, price, inventory_count])
     # Make primary keysets unique
@@ -193,6 +192,7 @@ def gen_seller_reviews(num_seller_reviews):
         rating = random.randint(0, 9)
         datetime = fake.date_time_this_year()
         title = fake.catch_phrase()
+        adj = fake.word(part_of_speech='adjective')
         description = fake.sentence(nb_words=9)[:-1]
         if random.randint(0, 1):
             edited_on = datetime + fake.time_delta()
@@ -214,7 +214,11 @@ def gen_seller_reviews(num_seller_reviews):
 # gen_product(num_products)
 # gen_product_listing(num_products*2)
 # gen_cart_item(num_accounts*2)
-# gen_order_item(num_accounts*2)
+# gen_order_item(num_accounts*5)
 # gen_order_summary(num_accounts)
-# gen_product_reviews(num_products*3)
-gen_seller_reviews(num_accounts*3)
+# gen_product_reviews(num_products*10)
+# gen_seller_reviews(num_accounts*10)
+
+# Test price distribution
+# pl = pd.read_csv('ProductListing.csv', names=['product_id', 'seller_id', 'price', 'inventory_count'])
+# print(pl['price'].describe())
