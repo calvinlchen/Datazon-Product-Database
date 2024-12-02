@@ -1,5 +1,6 @@
 from flask import Blueprint, request, render_template, redirect, url_for, jsonify, flash
 from .models.cart import Cart
+from .models.account import Account
 
 bp = Blueprint('cart_controller', __name__)
 
@@ -50,14 +51,38 @@ def update_quantity():
             flash(message, 'success')
     return redirect(url_for('cart_controller.cart', user_id=user_id))
 
-@bp.route('/cart/checkout', methods = ["GET"])
+@bp.route('/checkout', methods = ["GET"])
 def checkout():
     user_id = request.args.get('user_id')
     checkout_items = []
     total_cost = 0
+    user_info = None
     if user_id:
         checkout_items = Cart.cart_checkout(int(user_id))
         total_cost = 0
         for items in checkout_items:
             total_cost += items.price * items.quantity
-    return render_template('checkout.html', checkout_items = checkout_items, total_cost = total_cost, user_id = user_id)
+        user_info = Account.account_get_userid(int(user_id))[0] if Account.account_get_userid(int(user_id)) else None
+    return render_template('checkout.html', checkout_items = checkout_items, total_cost = total_cost, user_info = user_info, user_id = user_id)
+
+@bp.route('/checkout/submit_order', methods=["POST"])
+def submit_order():
+    user_id = request.form.get('user_id')
+    if not user_id:
+        flash("Invalid user ID.", "danger")
+        return redirect(url_for('cart_controller.checkout', user_id = user_id))
+    checkout_items = Cart.cart_checkout(int(user_id))
+    user_info = Account.account_get_userid(int(user_id))[0] if Account.account_get_userid(int(user_id)) else None
+    if not checkout_items or not user_info:
+        flash("No items available for checkout or invalid user.", "danger")
+        return redirect(url_for('cart_controller.checkout', user_id = user_id))
+    success, message = Cart.checkout_process(int(user_id), checkout_items, user_info.balance)
+    if not success:
+        flash(message, "danger")
+        return redirect(url_for('cart_controller.checkout', user_id = user_id))
+    order_summary, order_items = Cart.create_order(int(user_id), checkout_items)
+    if order_summary:
+        return render_template('ordersummary.html', order_summary = order_summary, order_items = order_items)
+    else:
+        flash("An error occurred while creating the order.", "danger")
+        return redirect(url_for('cart_controller.checkout', user_id = user_id))
