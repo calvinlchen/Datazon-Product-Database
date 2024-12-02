@@ -93,6 +93,92 @@ class Cart:
         return [Cart(*row) for row in rows] if rows else []
 
     @staticmethod
+    def checkout_process(user_id, checkout_items, user_balance):
+        total_cost = sum(item.price * item.quantity for item in checkout_items)
+        for item in checkout_items:
+            rows = app.db.execute('''
+            SELECT inventory_count
+            FROM ProductListing
+            WHERE product_id = :product_id AND seller_id = :seller_id''', 
+            product_id = item.product_id, 
+            seller_id = item.seller_id)
+            if not rows:
+                return False, f"Insufficient inventory for product: {item.product_name}."
+            if rows[0][0] < item.quantity:
+                return False, f"Insufficient inventory for product: {item.product_name}. ({rows[0][0]})"
+        if total_cost > user_balance:
+            return False, f"Insufficient balance to complete the purchase. (${user_balance})"
+        return True, "Validation passed."
+
+    @staticmethod
+    def sync_order_id_sequence():
+        try:
+            max_order_id = app.db.execute('''
+            SELECT MAX(order_id)
+            FROM OrderSummary''')[0][0]
+            if max_order_id is None:
+                max_order_id = 0
+            app.db.execute('''
+            SELECT setval('OrderSummary_order_id_seq', :max_order_id)''', 
+            max_order_id = max_order_id)
+        except Exception as e:
+            print(f"Failed to sync order_id sequence: {e}")
+
+    @staticmethod
+    def create_order(user_id, checkout_items):
+        total_cost = sum(item.price * item.quantity for item in checkout_items)
+        total_items = sum(item.quantity for item in checkout_items) 
+        try:
+            Cart.sync_order_id_sequence()
+            order_id = app.db.execute('''
+            INSERT INTO OrderSummary (user_id, total_cost, item_quantity, datetime_placed)
+            VALUES (:user_id, :total_cost, :item_quantity, CURRENT_TIMESTAMP)
+            RETURNING order_id, datetime_placed''', 
+            user_id = user_id, 
+            total_cost = total_cost, 
+            item_quantity = total_items)[0]
+            datetime_placed = order_id[1]
+            order_id = order_id[0]
+            for item in checkout_items:
+                app.db.execute('''
+                INSERT INTO OrderItem (order_id, product_id, seller_id, quantity, quantity_price, is_fulfilled)
+                VALUES (:order_id, :product_id, :seller_id, :quantity, :quantity_price, :is_fulfilled)''', 
+                order_id = order_id, 
+                product_id = item.product_id, 
+                seller_id = item.seller_id,
+                quantity = item.quantity, 
+                quantity_price = item.price * item.quantity, 
+                is_fulfilled = False)
+                app.db.execute('''
+                UPDATE ProductListing
+                SET inventory_count = inventory_count - :quantity
+                WHERE product_id = :product_id AND seller_id = :seller_id''', 
+                product_id = item.product_id, 
+                seller_id = item.seller_id, 
+                quantity = item.quantity)
+                seller_earning = item.quantity * item.price
+                app.db.execute('''
+                UPDATE Account
+                SET balance = balance + :earning
+                WHERE user_id = :seller_id''', 
+                earning = seller_earning, 
+                seller_id = item.seller_id)
+            app.db.execute('''
+            UPDATE Account
+            SET balance = balance - :total_cost
+            WHERE user_id = :user_id''', 
+            total_cost = total_cost,
+            user_id = user_id)
+            app.db.execute('''
+            DELETE FROM CartItem
+            WHERE user_id = :user_id AND saved_for_later = False''', 
+            user_id = user_id)
+            return {"order_id": order_id, "total_cost": total_cost, "item_quantity": total_items, "datetime_placed": datetime_placed}, checkout_items
+        except Exception as e:
+            print(f"Error during order creation: {e}")
+            return None, None
+
+    @staticmethod
     def add_cart_item(user_id, product_id, seller_id, quantity):
         user_exists = app.db.execute('''
         SELECT *
