@@ -136,4 +136,21 @@ Demo Video: https://drive.google.com/file/d/1f6YUJQk1CysEkcQy1OHQbrSvA8sdjb-p/vi
 - Develop the functionality and frontend of Order Flfillment Page which allow the seller to fulfilled orders as well as sort the orders based on date, earnings, quantity, and filfillment status, as well as seeing the customer's information.
 - Fixed bugs with the Product Page, added pagination below the Product Page, and develop the functionality to allow user to filter products based on category.
 
--Login/Products/Selelrs/Reviews
+-Login/Products/Selelrs/Reviews (Calvin Chen)
+- Developed the Login and Register functionality.
+- Created the funcitonality of allowing users review products or sellers if they already order that product or seller before.
+- Designed the Seller Dashboard Page which allow the seller to view, delete, and update their product listing.
+- Developed the functionality to allow sellers to add an exisiting product or create a new product for their product listing.
+- Manage to implement images on products.
+- Desinged the Product Detail Page, Seller Review Page, and Account Page which shows the user's own review or customer's reviews if the user is a seller.
+- Added conditionals which allow the user to see different link options based if a user a guest, buyer, or seller on the Homepage.
+
+- Products and Report (Kendi Miriti)
+- Helped design the Product Page and help categorize products to display products based on category.
+- Developed the functionality of the search bar for the Product Page.
+- Helped wrote and designed the Report.pdf.
+
+- Login, Video Recording, and Frontend Style (Raydon Muregi)
+- Implement the basic functionality of login.
+- Added the css style for the html files.
+- Helped record the final demo video.
