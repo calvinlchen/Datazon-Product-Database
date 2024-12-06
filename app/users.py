@@ -3,18 +3,17 @@ from werkzeug.urls import url_parse
 from flask_login import login_user, logout_user, current_user
 from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField, BooleanField, SubmitField
-from wtforms.validators import ValidationError, DataRequired, Email, EqualTo
+from wtforms.validators import ValidationError, DataRequired, Email, EqualTo, Length
 
-from .models.user import User
-
+from .models.account import Account
 
 from flask import Blueprint
 bp = Blueprint('users', __name__)
 
 
 class LoginForm(FlaskForm):
-    email = StringField('Email', validators=[DataRequired(), Email()])
-    password = PasswordField('Password', validators=[DataRequired()])
+    email = StringField('Email', validators=[DataRequired(), Email(), Length(max=250)])
+    password = PasswordField('Password', validators=[DataRequired(), Length(max=250)])
     remember_me = BooleanField('Remember Me')
     submit = SubmitField('Sign In')
 
@@ -24,8 +23,9 @@ def login():
     if current_user.is_authenticated:
         return redirect(url_for('index.index'))
     form = LoginForm()
+
     if form.validate_on_submit():
-        user = User.get_by_auth(form.email.data, form.password.data)
+        user = Account.get_by_auth(form.email.data, form.password.data)
         if user is None:
             flash('Invalid email or password')
             return redirect(url_for('users.login'))
@@ -39,17 +39,15 @@ def login():
 
 
 class RegistrationForm(FlaskForm):
-    firstname = StringField('First Name', validators=[DataRequired()])
-    lastname = StringField('Last Name', validators=[DataRequired()])
-    email = StringField('Email', validators=[DataRequired(), Email()])
-    password = PasswordField('Password', validators=[DataRequired()])
-    password2 = PasswordField(
-        'Repeat Password', validators=[DataRequired(),
-                                       EqualTo('password')])
+    full_name = StringField('Full Name', validators=[DataRequired(), Length(max=64)])
+    email = StringField('Email', validators=[DataRequired(), Email(), Length(max=250)])
+    password = PasswordField('Password', validators=[DataRequired(), Length(max=64)])
+    password2 = PasswordField('Repeat Password', validators=[DataRequired(), Length(max=64), EqualTo('password')])
+    is_seller = BooleanField('I want to create a seller account')
     submit = SubmitField('Register')
 
     def validate_email(self, email):
-        if User.email_exists(email.data):
+        if Account.email_exists(email.data):
             raise ValidationError('Already a user with this email.')
 
 
@@ -59,10 +57,10 @@ def register():
         return redirect(url_for('index.index'))
     form = RegistrationForm()
     if form.validate_on_submit():
-        if User.register(form.email.data,
+        if Account.register(form.email.data,
                          form.password.data,
-                         form.firstname.data,
-                         form.lastname.data):
+                         form.full_name.data,
+                         form.is_seller.data):
             flash('Congratulations, you are now a registered user!')
             return redirect(url_for('users.login'))
     return render_template('register.html', title='Register', form=form)

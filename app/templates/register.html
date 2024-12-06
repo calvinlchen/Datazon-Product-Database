@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% block title %}Register - Datazon{% endblock %}
+
 {% block content %}
 
 <h1>Register</h1>
@@ -7,16 +9,9 @@
 <form action="" method="post">
   {{ form.hidden_tag() }}
   <p>
-    {{ form.firstname.label }}<br/>
-    {{ form.firstname(size=32) }}<br/>
-    {% for error in form.firstname.errors %}
-    <span style="color: red;">[{{ error }}]</span>
-    {% endfor %}
-  </p>
-  <p>
-    {{ form.lastname.label }}<br/>
-    {{ form.lastname(size=32) }}<br/>
-    {% for error in form.lastname.errors %}
+    {{ form.full_name.label }}<br/>
+    {{ form.full_name(size=64) }}<br/>
+    {% for error in form.full_name.errors %}
     <span style="color: red;">[{{ error }}]</span>
     {% endfor %}
   </p>
@@ -29,15 +24,22 @@
   </p>
   <p>
     {{ form.password.label }}<br/>
-    {{ form.password(size=32) }}<br/>
+    {{ form.password(size=64) }}<br/>
     {% for error in form.password.errors %}
     <span style="color: red;">[{{ error }}]</span>
     {% endfor %}
   </p>
   <p>
     {{ form.password2.label }}<br/>
-    {{ form.password2(size=32) }}<br/>
+    {{ form.password2(size=64) }}<br/>
     {% for error in form.password2.errors %}
+    <span style="color: red;">[{{ error }}]</span>
+    {% endfor %}
+  </p>
+  <p>
+    {{ form.is_seller.label }}<br/>
+    {{ form.is_seller() }}<br/>
+    {% for error in form.is_seller.errors %}
     <span style="color: red;">[{{ error }}]</span>
     {% endfor %}
   </p>

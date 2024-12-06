@@ -1,15 +1,19 @@
 from flask import Blueprint, request, render_template, redirect, url_for, jsonify, flash
+from flask_login import current_user, login_required
 from .models.cart import Cart
 from .models.account import Account
+from flask_login import current_user
 
 bp = Blueprint('cart_controller', __name__)
 
 @bp.route('/cart', methods = ["GET"])
+@login_required
 def cart():
-    user_id = request.args.get('user_id')
+    user_id = None
     carts = []
     total_cost = 0
-    if user_id:
+    if current_user.is_authenticated:
+        user_id = current_user.user_id
         carts = Cart.cart_get_userid(int(user_id))
         total_cost = 0
         for cart in carts:
@@ -19,6 +23,9 @@ def cart():
 
 @bp.route('/cart/update_sfl', methods=["POST"])
 def update_sfl():
+    if not current_user.is_authenticated:
+        flash("You need to log in to update the saved for later in cart.", "danger")
+        return redirect(url_for('users.login'))
     user_id = request.form.get('user_id')
     product_id = request.form.get('product_id')
     seller_id = request.form.get('seller_id')
@@ -29,6 +36,9 @@ def update_sfl():
 
 @bp.route('/cart/delete_item', methods=["POST"])
 def delete_item():
+    if not current_user.is_authenticated:
+        flash("You need to log in to delete item in cart.", "danger")
+        return redirect(url_for('users.login'))
     user_id = request.form.get('user_id')
     product_id = request.form.get('product_id')
     seller_id = request.form.get('seller_id')
@@ -39,6 +49,9 @@ def delete_item():
 
 @bp.route('/cart/update_quantity', methods=["POST"])
 def update_quantity():
+    if not current_user.is_authenticated:
+        flash("You need to log in to update quantity in cart.", "danger")
+        return redirect(url_for('users.login'))
     user_id = request.form.get('user_id')
     product_id = request.form.get('product_id')
     seller_id = request.form.get('seller_id')
@@ -53,6 +66,9 @@ def update_quantity():
 
 @bp.route('/checkout', methods = ["GET"])
 def checkout():
+    if not current_user.is_authenticated:
+        flash("You need to log in to go to checkout.", "danger")
+        return render_template('index.html')
     user_id = request.args.get('user_id')
     checkout_items = []
     total_cost = 0
@@ -62,17 +78,20 @@ def checkout():
         total_cost = 0
         for items in checkout_items:
             total_cost += items.price * items.quantity
-        user_info = Account.account_get_userid(int(user_id))[0] if Account.account_get_userid(int(user_id)) else None
+        user_info = Account.account_get_userid(int(user_id)) if Account.account_get_userid(int(user_id)) else None
     return render_template('checkout.html', checkout_items = checkout_items, total_cost = total_cost, user_info = user_info, user_id = user_id)
 
 @bp.route('/checkout/submit_order', methods=["POST"])
 def submit_order():
+    if not current_user.is_authenticated:
+        flash("You need to log in to submit an order.", "danger")
+        return render_template('index.html')
     user_id = request.form.get('user_id')
     if not user_id:
         flash("Invalid user ID.", "danger")
         return redirect(url_for('cart_controller.checkout', user_id = user_id))
     checkout_items = Cart.cart_checkout(int(user_id))
-    user_info = Account.account_get_userid(int(user_id))[0] if Account.account_get_userid(int(user_id)) else None
+    user_info = Account.account_get_userid(int(user_id)) if Account.account_get_userid(int(user_id)) else None
     if not checkout_items or not user_info:
         flash("No items available for checkout or invalid user.", "danger")
         return redirect(url_for('cart_controller.checkout', user_id = user_id))

@@ -1,5 +1,46 @@
 {% extends "base.html" %}
 
+{% block title %}Login - Datazon{% endblock %}
+
+{% block custom_styles %}
+<style>
+  body {
+      font-family: "Lato", sans-serif;
+  }
+
+  .main-head {
+      height: 150px;
+      background: #FFF;
+  }
+
+  .sidenav {
+      height: 100%;
+      background-color: #000;
+      overflow-x: hidden;
+      padding-top: 20px;
+  }
+
+  .main {
+      padding: 0px 10px;
+  }
+
+  .login-main-text {
+      margin-top: 20%;
+      padding: 60px;
+      color: #fff;
+  }
+
+  .login-main-text h2 {
+      font-weight: 300;
+  }
+
+  .btn-black {
+      background-color: #000 !important;
+      color: #fff;
+  }
+</style>
+{% endblock %}
+
 {% block content %}
 
 <h1>Login</h1>
@@ -8,14 +49,14 @@
   {{ form.hidden_tag() }}
   <p>
     {{ form.email.label }}<br/>
-    {{ form.email(size=32) }}<br/>
+    {{ form.email(size=64) }}<br/>
     {% for error in form.email.errors %}
     <span style="color: red;">[{{ error }}]</span>
     {% endfor %}
   </p>
   <p>
     {{ form.password.label }}<br/>
-    {{ form.password(size=32) }}<br/>
+    {{ form.password(size=64) }}<br/>
     {% for error in form.password.errors %}
     <span style="color: red;">[{{ error }}]</span>
     {% endfor %}

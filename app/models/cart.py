@@ -189,6 +189,8 @@ class Cart:
             return False, "User ID does not exist."
         if quantity <= 0:
             return False, "Quantity must be greater than 0."
+        if user_id == seller_id:
+            return False, "Sellers cannot add their own item that they are selling into the cart."
         rows = app.db.execute('''
         SELECT PL.inventory_count
         FROM ProductListing PL
@@ -216,4 +218,4 @@ class Cart:
         product_id = product_id,
         seller_id = seller_id,
         quantity = quantity)
-        return True, "Item successfully added to cart."
+        return True, f"Item successfully added to cart. ({quantity} item(s))"

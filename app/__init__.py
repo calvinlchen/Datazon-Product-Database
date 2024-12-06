@@ -45,4 +45,7 @@ def create_app():
     from .account_controller import bp as account_bp
     app.register_blueprint(account_bp)
 
+    from .listing_controller import bp as listing_bp
+    app.register_blueprint(listing_bp)
+
     return app

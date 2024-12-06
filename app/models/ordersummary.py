@@ -9,12 +9,20 @@ class Ordersummary:
         self.datetime_placed = datetime_placed
         
     @staticmethod
-    def ordersummary_get_userid(user_id):
-        rows = app.db.execute('''
+    def ordersummary_get_userid(user_id, sort_by = 'recent'):
+        sort_column = {
+            'recent': 'datetime_placed DESC',
+            'oldest': 'datetime_placed ASC',
+            'most_costly': 'total_cost DESC',
+            'least_costly': 'total_cost ASC',
+            'most_items': 'item_quantity DESC',
+            'least_items': 'item_quantity ASC'
+        }.get(sort_by, 'datetime_placed DESC')
+        rows = app.db.execute(f'''
         SELECT order_id, user_id, total_cost, item_quantity, datetime_placed
         FROM OrderSummary
         WHERE user_id = :user_id
-        ORDER BY datetime_placed DESC''',
+        ORDER BY {sort_column}''',
         user_id = user_id)
         return [Ordersummary(*row) for row in rows] if rows else []
 

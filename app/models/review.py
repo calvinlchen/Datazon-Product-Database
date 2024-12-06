@@ -1,5 +1,7 @@
 from flask import current_app as app
 
+from flask_login import current_user
+
 class Review:
     def __init__(self, user_id, reviewed_id, name, rating, datetime, title, description, upvote_count, edited_on, review_type):
         self.user_id = user_id
@@ -55,51 +57,153 @@ class Review:
         return [Review(*row) for row in rows] if rows else []
     
     @staticmethod
+    def review_get_sellerid(seller_id, get_count, order_by='datetime'):
+        if order_by == 'upvote_count':
+            rows = app.db.execute('''
+            SELECT SR.user_id, SR.seller_id AS reviewed_id, A.full_name AS name, SR.rating, SR.datetime, SR.title, SR.description, SR.upvote_count, SR.edited_on, 'Seller' AS review_type
+            FROM SellerReviews SR
+            JOIN Account A ON SR.seller_id = A.user_id
+            WHERE SR.seller_id = :seller_id
+        
+            ORDER BY upvote_count DESC
+            LIMIT :get_count''',
+            seller_id=seller_id,
+            get_count=get_count)
+        else:
+            rows = app.db.execute('''
+            SELECT SR.user_id, SR.seller_id AS reviewed_id, A.full_name AS name, SR.rating, SR.datetime, SR.title, SR.description, SR.upvote_count, SR.edited_on, 'Seller' AS review_type
+            FROM SellerReviews SR
+            JOIN Account A ON SR.seller_id = A.user_id
+            WHERE SR.seller_id = :seller_id
+        
+            ORDER BY datetime DESC
+            LIMIT :get_count''',
+            seller_id=seller_id,
+            get_count=get_count)
+
+        return [Review(*row) for row in rows] if rows else []
+    
+    @staticmethod
+    def review_get_productid(product_id, get_count, order_by='datetime'):
+        if order_by == 'upvote_count':
+            rows = app.db.execute('''
+            SELECT PR.user_id, PR.product_id AS reviewed_id, P.product_name AS name, PR.rating, PR.datetime, PR.title, PR.description, PR.upvote_count, PR.edited_on, 'Product' AS review_type
+            FROM ProductReviews PR
+            JOIN Product P ON PR.product_id = P.product_id
+            WHERE PR.product_id = :product_id
+        
+            ORDER BY upvote_count DESC
+            LIMIT :get_count''',
+            product_id=product_id,
+            get_count=get_count)
+        else:
+            rows = app.db.execute('''
+            SELECT PR.user_id, PR.product_id AS reviewed_id, P.product_name AS name, PR.rating, PR.datetime, PR.title, PR.description, PR.upvote_count, PR.edited_on, 'Product' AS review_type
+            FROM ProductReviews PR
+            JOIN Product P ON PR.product_id = P.product_id
+            WHERE PR.product_id = :product_id
+        
+            ORDER BY datetime DESC
+            LIMIT :get_count''',
+            product_id=product_id,
+            get_count=get_count)
+
+        return [Review(*row) for row in rows] if rows else []
+    
+    @staticmethod
     def create_product_review(user_id, product_id, rating, title, description):
         app.db.execute('''
             INSERT INTO ProductReviews (user_id, product_id, rating, title, description, upvote_count)
-            VALUES (:user_id_value, :product_id_value, :rating_value, :title_value, :description_value, 0);
+            VALUES (:user_id, :product_id, :rating, :title, :description, 0)
         ''',
-        user_id_value=user_id,
-        product_id_value=product_id,
-        rating_value=rating,
-        title_value=title,
-        description_value=description)
+        user_id=user_id,
+        product_id=product_id,
+        rating=rating,
+        title=title,
+        description=description)
         return
     
     @staticmethod
     def create_seller_review(user_id, seller_id, rating, title, description):
         app.db.execute('''
             INSERT INTO SellerReviews (user_id, seller_id, rating, title, description, upvote_count)
-            VALUES (:user_id_value, :seller_id_value, :rating_value, :title_value, :description_value, 0);
+            VALUES (:user_id, :seller_id, :rating, :title, :description, 0)
         ''',
-        user_id_value=user_id,
-        seller_id_value=seller_id,
-        rating_value=rating,
-        title_value=title,
-        description_value=description)
+        user_id=user_id,
+        seller_id=seller_id,
+        rating=rating,
+        title=title,
+        description=description)
         return
     
     @staticmethod
     def delete_product_review(user_id, product_id):
         app.db.execute('''
             DELETE FROM ProductReviews
-                WHERE ProductReviews.user_id = :user_id_value
-                    AND ProductReviews.product_id = :product_id_value;
+                WHERE ProductReviews.user_id = :user_id
+                    AND ProductReviews.product_id = :product_id
         ''',
-        user_id_value=user_id,
-        product_id_value=product_id)
+        user_id=user_id,
+        product_id=product_id)
+
+        # Also delete all existing upvotes from upvote table
+        app.db.execute('''
+            DELETE FROM ProductReviewUpvote
+                WHERE ProductReviewUpvote.reviewer_id = :user_id
+                    AND ProductReviewUpvote.product_id = :product_id
+        ''',
+        user_id=user_id,
+        product_id=product_id)
+
         return
     
     @staticmethod
     def delete_seller_review(user_id, seller_id):
         app.db.execute('''
             DELETE FROM SellerReviews
-                WHERE SellerReviews.user_id = :user_id_value
-                    AND SellerReviews.seller_id = :seller_id_value;
+                WHERE SellerReviews.user_id = :user_id
+                    AND SellerReviews.seller_id = :seller_id
         ''',
-        user_id_value=user_id,
-        seller_id_value=seller_id)
+        user_id=user_id,
+        seller_id=seller_id)
+
+        # Also delete all existing upvotes from upvote table
+        app.db.execute('''
+            DELETE FROM SellerReviewUpvote
+                WHERE SellerReviewUpvote.reviewer_id = :user_id
+                    AND SellerReviewUpvote.seller_id = :seller_id
+        ''',
+        user_id=user_id,
+        seller_id=seller_id)
+
+        return
+    
+    @staticmethod
+    def update_product_review(user_id, product_id, new_rating, new_title, new_description):
+        app.db.execute('''
+            UPDATE ProductReviews
+            SET rating = :new_rating, title = :new_title, description = :new_description, edited_on = CURRENT_TIMESTAMP
+            WHERE user_id = :user_id AND product_id = :product_id
+        ''',
+        user_id=user_id,
+        product_id=product_id,
+        new_rating=new_rating,
+        new_title=new_title,
+        new_description=new_description)
+        return
+    
+    @staticmethod
+    def update_seller_review(user_id, seller_id, new_rating, new_title, new_description):
+        app.db.execute('''
+            UPDATE SellerReviews
+            SET rating = :new_rating, title = :new_title, description = :new_description, edited_on = CURRENT_TIMESTAMP
+            WHERE user_id = :user_id AND seller_id = :seller_id
+        ''',
+        user_id=user_id,
+        seller_id=seller_id,
+        new_rating=new_rating,
+        new_title=new_title,
+        new_description=new_description)
         return
     
     @staticmethod
@@ -281,3 +385,118 @@ class Review:
             Review.remove_upvote_product_review(reviewer_id, reviewed_id, upvoter_id)
         else:
             Review.remove_upvote_seller_review(reviewer_id, reviewed_id, upvoter_id)
+
+    @staticmethod
+    def get_average_rating_for_seller(seller_id):
+        rows = app.db.execute('''
+            SELECT COUNT(*) AS review_count, SUM(rating) AS total_rating
+            FROM SellerReviews
+            WHERE seller_id = :seller_id
+        ''', seller_id=seller_id)
+
+        if rows and rows[0][0] > 0:  # Accessing count as rows[0][0] and total rating as rows[0][1]
+            review_count = rows[0][0]
+            total_rating = rows[0][1]
+            average_rating = total_rating*1.0 / review_count
+            return average_rating, review_count
+        else:
+            return 0, 0  # No reviews available
+        
+    @staticmethod
+    def get_average_rating_for_product(product_id):
+        rows = app.db.execute('''
+            SELECT COUNT(*) AS review_count, SUM(rating) AS total_rating
+            FROM ProductReviews
+            WHERE product_id = :product_id
+        ''', product_id=product_id)
+
+        if rows and rows[0][0] > 0:  # Accessing count as rows[0][0] and total rating as rows[0][1]
+            review_count = rows[0][0]
+            total_rating = rows[0][1]
+            average_rating = total_rating*1.0 / review_count
+            return average_rating, review_count
+        else:
+            return 0, 0  # No reviews available
+        
+    @staticmethod
+    def product_review_exists(user_id, product_id):
+        rows = app.db.execute(
+            '''
+            SELECT COUNT(*) FROM ProductReviews WHERE user_id = :user_id AND product_id = :product_id
+            ''', user_id=user_id, product_id=product_id
+        )
+        if rows and rows[0][0] > 0:
+            return True # return True if user has an existing review for the seller
+        return False
+        
+    @staticmethod
+    def can_leave_new_product_review(user_id, product_id):
+        if Review.product_review_exists(user_id, product_id):
+            return False
+        
+        has_purchased = app.db.execute('''
+            SELECT COUNT(*)
+            FROM OrderItem OI
+            JOIN OrderSummary OS ON OI.order_id = OS.order_id
+            WHERE OS.user_id = :user_id AND OI.product_id = :product_id
+        ''', user_id=user_id, product_id=product_id)
+        
+        if has_purchased[0][0] > 0:
+            return True
+
+        return False
+        
+    @staticmethod
+    def seller_review_exists(user_id, seller_id):
+        rows = app.db.execute(
+            '''
+            SELECT COUNT(*) FROM SellerReviews WHERE user_id = :user_id AND seller_id = :seller_id
+            ''', user_id=user_id, seller_id=seller_id
+        )
+        if rows and rows[0][0] > 0:
+            return True # return True if user has an existing review for the seller
+        return False
+        
+    @staticmethod
+    def can_leave_new_seller_review(user_id, seller_id):
+        if Review.seller_review_exists(user_id, seller_id):
+            return False
+
+        if user_id == str(seller_id):
+            return False
+        
+        has_purchased = app.db.execute('''
+            SELECT COUNT(*)
+            FROM OrderItem OI
+            JOIN OrderSummary OS ON OI.order_id = OS.order_id
+            WHERE OS.user_id = :user_id AND OI.seller_id = :seller_id
+        ''', user_id=user_id, seller_id=seller_id)
+        
+        if has_purchased[0][0] > 0:
+            return True
+
+        return False
+
+    @staticmethod
+    def get_product_review(user_id, product_id):
+        rows = app.db.execute('''
+            SELECT user_id, product_id, rating, title, description
+            FROM ProductReviews
+            WHERE user_id = :user_id AND product_id = :product_id
+        ''',
+        user_id=user_id,
+        product_id=product_id)
+        
+        return rows[0] if rows else None
+
+    @staticmethod
+    def get_seller_review(user_id, seller_id):
+        rows = app.db.execute('''
+            SELECT user_id, seller_id, rating, title, description
+            FROM SellerReviews
+            WHERE user_id = :user_id AND seller_id = :seller_id
+        ''',
+        user_id=user_id,
+        seller_id=seller_id)
+        
+        return rows[0] if rows else None
