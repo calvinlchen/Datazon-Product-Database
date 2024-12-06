@@ -3,6 +3,17 @@ import csv
 from faker import Faker
 import random
 import pandas as pd
+import json
+
+file = "meta_All_Beauty.jsonl"
+parsed_beauty = {}
+i = 0
+with open(file, 'r') as fp:
+    for line in fp:
+        data = json.loads(line.strip())
+        parsed_beauty[i] = data
+        i += 1
+print(i)
 
 random.seed(0)
 Faker.seed(0)
@@ -138,12 +149,14 @@ def gen_product(num_products):
         writer = get_csv_writer(f)
         print('Product...', end=' ', flush=True)
         for product_id in range(num_products):
+            product = parsed_beauty[product_id]
             category_id = random.randrange(num_categories)
-            #product_name = fake.commerce.productName()
-            product_name = fake.sentence(nb_words=4)[:-1]
-            product_description = fake.sentence(nb_words=12)[:-1]
-            #product_description = fake.commerce.productDescription()
-            image_url = fake.image_url
+            # product_name = fake.sentence(nb_words=4)[:-1]
+            product_name = product["title"]
+            # product_description = fake.sentence(nb_words=12)[:-1]
+            product_description = product["description"]
+            # image_url = fake.image_url
+            image_url = product["images"][0]["hi_res"]
             writer.writerow([product_id, category_id, product_name, product_description, image_url])
         print(f'{num_products} generated')
     return 
@@ -216,7 +229,7 @@ def gen_seller_reviews(num_seller_reviews):
 # # Run in order to propagate changes between dependent files
 # gen_account(num_accounts)
 # gen_category(num_categories)
-# gen_product(num_products)
+gen_product(num_products)
 # gen_product_listing(num_products*2)
 # gen_cart_item(num_accounts*2)
 # # order_item and order_summary must keep the same # for their parameter
