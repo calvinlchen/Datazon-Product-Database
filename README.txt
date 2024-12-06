@@ -125,7 +125,7 @@ Demo Video: https://drive.google.com/file/d/1f6YUJQk1CysEkcQy1OHQbrSvA8sdjb-p/vi
 - Updated database schema to change primary key of OrderSummary.
 - Constructed front end and corresponding controller functions for logged-in sellers to update inventory quantities and create new product listings.
 
-- Carts/Orders/Accounts/Order Fulfillment/Products
+- Carts/Orders/Accounts/Order Fulfillment/Products (Johan Nino Espino)
 - Adding the functionality of adding items to cart, updating item quantity, delete cart item, and moving items into Saved For Later.
 - Completed the checkout and submit order process in which checks on the user's balance and the product inventory from the seller to successfully sumbit an order.
 - Developed the Checkout Page which allow the user to checkout along with changing their shipping address.
@@ -135,3 +135,5 @@ Demo Video: https://drive.google.com/file/d/1f6YUJQk1CysEkcQy1OHQbrSvA8sdjb-p/vi
 - Designed the navigation bar which display the log in, register, and log out button as well as the user's name if logged in.
 - Develop the functionality and frontend of Order Flfillment Page which allow the seller to fulfilled orders as well as sort the orders based on date, earnings, quantity, and filfillment status, as well as seeing the customer's information.
 - Fixed bugs with the Product Page, added pagination below the Product Page, and develop the functionality to allow user to filter products based on category.
+
+-Login/Products/Selelrs/Reviews
