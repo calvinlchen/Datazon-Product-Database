@@ -84,7 +84,6 @@ MS4 Demo Video: https://drive.google.com/file/d/1MpTzeCNHUBGxL6toV0O-00cb3AREvKR
 -Listing products by category
 -Search and filter functionality
 
-
 - Reviews/Social (Calvin Chen)
 - Quick retrieval of reviews written by a user
 - Updated review-details display formatting: neatly presented layout of star rating, review title, review description, date written/edited, and upvote count.
@@ -111,5 +110,15 @@ FUTURE WORK
 -Improve profile customization options for a more personalized user experience.
 -Add account recovery options for forgotten passwords 
 
+================================================================
 
+Summary of progress up to FINAL SUBMISSION:
 
+Demo Video:
+
+- Database Extension & Sellers (Ashley)
+- Retreived real product and review data from Amazon to populate database. Particularly for product images and prices, review ratings, and both product and review descriptions/titles. 
+- Adjusted and created new parameters for fabricated data to maximize realism and ensure consistency between linked tables. 
+- Increased database size by 15x.
+- Updated database schema to change primary key of OrderSummary.
+- Constructed front end and corresponding controller functions for logged-in sellers to update inventory quantities and create new product listings.
