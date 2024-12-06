@@ -3,14 +3,36 @@ import csv
 from faker import Faker
 import random
 import pandas as pd
+import json
+
+parsed_beauty = {}
+i = 0
+with open("meta_All_Beauty.jsonl", 'r') as fp:
+    for line in fp:
+        data = json.loads(line.strip())
+        hasImage = data["images"][0]["hi_res"] is not None
+        hasPrice = data["price"] is not None
+        if data["description"]:
+            if hasImage & hasPrice:                    
+                parsed_beauty[i] = data
+                i += 1
+
+beauty_reviews = {}
+i = 0
+with open("All_Beauty.jsonl", 'r') as fr:
+    for line in fr:
+        data = json.loads(line.strip())
+        if data["rating"] is not None:
+            beauty_reviews[i] = data
+            i += 1
 
 random.seed(0)
 Faker.seed(0)
 fake = Faker('en_US')
 
 # table quantities that are continuously populated and may be used as variables in other tables 
-num_accounts = 1000
-num_products = 1000
+num_accounts = 2000
+num_products = 3000
 
 with open('categories.txt') as f:
     categories = [line.rstrip() for line in f]
@@ -57,9 +79,9 @@ def gen_cart_item(num_cart_items):
         listing = product_listing.iloc[row]
         product_id = int(listing.iloc[0])
         seller_id = int(listing.iloc[1])
-        # Cart quantity is <= whichever is smaller between 10 and the item's inventory_count
-        max_quantity = min(int(listing.iloc[3]), 10)
-        # bias quantities towards lower nums with min=5, max=199
+        # Cart quantity is <= whichever is smaller between 8 and the item's inventory_count
+        max_quantity = min(int(listing.iloc[3]), 8)
+        # bias quantities towards lower nums
         quantity = int(1 + (max_quantity - 1) * pow(random.random(), 2))
         # quantity = random.randint(1, min(int(listing.iloc[3]), 10))
         saved_for_later = fake.pybool()
@@ -94,9 +116,9 @@ def gen_order_item(num_order_summaries):
             listing = product_listing.iloc[row]
             product_id = int(listing.iloc[0])
             seller_id = int(listing.iloc[1])
-            # Order quantity is randomly <= whichever is smaller between 10 and the item's inventory_count
-            max_quantity = min(int(listing.iloc[3]), 10)
-            # bias quantities towards lower nums with min=5, max=199
+            # Order quantity is randomly <= whichever is smaller between 8 and the item's inventory_count
+            max_quantity = min(int(listing.iloc[3]), 8)
+            # bias quantities towards lower nums
             quantity = int(1 + (max_quantity - 1) * pow(random.random(), 2))
             quantity_price = round(float(listing.iloc[2]) * quantity, 2)
             is_fulfilled = fake.pybool()
@@ -114,15 +136,11 @@ def gen_order_summary(num_order_summaries):
     data = []
     order_item = pd.read_csv('OrderItem.csv', names=['order_id', 'product_id', 'seller_id', 'quantity', 'quantity_price', 'is_fulfilled'])
     for order_id in range(num_order_summaries):
-        # dependency on order_item for order_id
-        # row = random.randrange(order_item.shape[0])
-        # order_id = order_item.iloc[row, 0]
         user_id = random.randrange(num_accounts)
         # indirect dependency on product_listing, direct dependency on order_item for item_quantity and total_cost
         relevant_rows = order_item[order_item['order_id'] == order_id]
         total_cost = round(relevant_rows['quantity_price'].sum(), 2)
         item_quantity = relevant_rows['quantity'].sum()
-
         datetime_placed = fake.date_time_this_year()
         data.append([order_id, user_id, total_cost, item_quantity, datetime_placed])
     # Make primary keysets unique
@@ -138,12 +156,11 @@ def gen_product(num_products):
         writer = get_csv_writer(f)
         print('Product...', end=' ', flush=True)
         for product_id in range(num_products):
+            product = parsed_beauty[product_id]
             category_id = random.randrange(num_categories)
-            #product_name = fake.commerce.productName()
-            product_name = fake.sentence(nb_words=4)[:-1]
-            product_description = fake.sentence(nb_words=12)[:-1]
-            #product_description = fake.commerce.productDescription()
-            image_url = fake.image_url
+            product_name = product["title"][0:254]
+            product_description = " ".join(product["description"])[0:3999]
+            image_url = product["images"][0]["hi_res"]
             writer.writerow([product_id, category_id, product_name, product_description, image_url])
         print(f'{num_products} generated')
     return 
@@ -154,8 +171,11 @@ def gen_product_listing(num_product_listings):
     for uid in range(num_product_listings):
         product_id = random.randrange(num_products)
         seller_id = random.randrange(num_accounts//3)*3
-        # bias prices towards lower nums with min=5, max=199
-        price = round(5 + (199 - 5) * pow(random.random(), 3), 2)
+        # get prices from JSON and let sellers randomly set prices as ±30% of the default price
+        default_price = parsed_beauty[product_id]["price"]
+        amount_changed = random.randrange(0, max(1, int(default_price*0.3)))
+        sign = random.choice([1,-1])
+        price = round(default_price + (amount_changed*sign), 2)
         inventory_count = random.randrange(1,250)
         data.append([product_id, seller_id, price, inventory_count])
     # Make primary keysets unique
@@ -171,10 +191,10 @@ def gen_product_reviews(num_product_reviews):
     for uid in range(num_product_reviews):
         user_id = random.randrange(num_accounts)
         product_id = random.randrange(num_products)
-        rating = random.randint(0, 9)
+        rating = int(beauty_reviews[uid]["rating"]*2)
         datetime = fake.date_time_this_year()
-        title = fake.catch_phrase()
-        description = fake.sentence(nb_words=9)[:-1]
+        title = beauty_reviews[uid]["title"][0:255]
+        description = beauty_reviews[uid]["text"][0:2500]
         if random.randint(0, 1):
             edited_on = datetime + fake.time_delta()
         else: 
@@ -194,11 +214,10 @@ def gen_seller_reviews(num_seller_reviews):
     for uid in range(num_seller_reviews):
         user_id = random.randrange(num_accounts)
         seller_id = random.randrange(num_accounts//3)*3
-        rating = random.randint(0, 9)
+        rating = int(beauty_reviews[uid]["rating"]*2)
         datetime = fake.date_time_this_year()
-        title = fake.catch_phrase()
-        adj = fake.word(part_of_speech='adjective')
-        description = fake.sentence(nb_words=9)[:-1]
+        title = beauty_reviews[uid]["title"][0:255]
+        description = beauty_reviews[uid]["text"][0:2500]
         if random.randint(0, 1):
             edited_on = datetime + fake.time_delta()
         else: 
@@ -214,16 +233,16 @@ def gen_seller_reviews(num_seller_reviews):
 
 # # Populate CSV files
 # # Run in order to propagate changes between dependent files
-# gen_account(num_accounts)
-# gen_category(num_categories)
-# gen_product(num_products)
-# gen_product_listing(num_products*2)
-# gen_cart_item(num_accounts*2)
-# # order_item and order_summary must keep the same # for their parameter
-# gen_order_item(num_accounts)
-# gen_order_summary(num_accounts)
-# gen_product_reviews(num_products*10)
-# gen_seller_reviews(num_accounts*10)
+gen_account(num_accounts)
+gen_category(num_categories)
+gen_product(num_products)
+gen_product_listing(num_products*4)
+gen_cart_item(num_accounts*5)
+# order_item and order_summary must keep the same # for their parameter
+gen_order_item(num_accounts*5)
+gen_order_summary(num_accounts*5)
+gen_product_reviews(num_products*40)
+gen_seller_reviews(num_accounts*40)
 
 # Test price distribution
 # pl = pd.read_csv('ProductListing.csv', names=['product_id', 'seller_id', 'price', 'inventory_count'])
