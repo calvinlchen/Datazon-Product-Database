@@ -203,7 +203,7 @@ def gen_product_reviews(num_product_reviews):
         user_id = random.randrange(num_accounts)
         product_id = random.randrange(num_products)
         # make rating an int from 0-9 since rating in dataset is 0-5.0
-        rating = int(beauty_reviews[uid]["rating"]*2)
+        rating = int(beauty_reviews[uid]["rating"]*2)-1
         datetime = fake.date_time_this_year()
         # set character limits based on conditions in create.sql
         title = beauty_reviews[uid]["title"][0:255]
@@ -229,7 +229,7 @@ def gen_seller_reviews(num_seller_reviews):
         user_id = random.randrange(num_accounts)
         seller_id = random.randrange(num_accounts//3)*3
         # make rating an int from 0-9 since rating in dataset is 0-5.0
-        rating = int(beauty_reviews[uid]["rating"]*2)
+        rating = int(beauty_reviews[uid]["rating"]*2)-1
         datetime = fake.date_time_this_year()
         # set character limits based on conditions in create.sql
         title = beauty_reviews[uid]["title"][0:255]
