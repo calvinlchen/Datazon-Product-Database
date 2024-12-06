@@ -114,7 +114,9 @@ FUTURE WORK
 
 Summary of progress up to FINAL SUBMISSION:
 
-Demo Video:
+We all prefer team score option for grading.
+
+Demo Video: https://drive.google.com/file/d/1f6YUJQk1CysEkcQy1OHQbrSvA8sdjb-p/view?usp=sharing
 
 - Database Extension & Sellers (Ashley)
 - Retreived real product and review data from Amazon to populate database. Particularly for product images and prices, review ratings, and both product and review descriptions/titles. 
@@ -122,3 +124,14 @@ Demo Video:
 - Increased database size by 15x.
 - Updated database schema to change primary key of OrderSummary.
 - Constructed front end and corresponding controller functions for logged-in sellers to update inventory quantities and create new product listings.
+
+- Carts/Orders/Accounts/Order Fulfillment/Products
+- Adding the functionality of adding items to cart, updating item quantity, delete cart item, and moving items into Saved For Later.
+- Completed the checkout and submit order process in which checks on the user's balance and the product inventory from the seller to successfully sumbit an order.
+- Developed the Checkout Page which allow the user to checkout along with changing their shipping address.
+- Developed the Order Summary Page which allow the user to see the order that they submitted and see if the order was able to process through.
+- Added a filtering functionality on the Order Page which allow the user sort orders based on date, total cost, and total quantity.
+- Created the Account Page which allow the user display their information as well as changing their address, email, name, password, and balance if what the user input the new information is valid.
+- Designed the navigation bar which display the log in, register, and log out button as well as the user's name if logged in.
+- Develop the functionality and frontend of Order Flfillment Page which allow the seller to fulfilled orders as well as sort the orders based on date, earnings, quantity, and filfillment status, as well as seeing the customer's information.
+- Fixed bugs with the Product Page, added pagination below the Product Page, and develop the functionality to allow user to filter products based on category.
