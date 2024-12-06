@@ -136,7 +136,7 @@ Demo Video: https://drive.google.com/file/d/1f6YUJQk1CysEkcQy1OHQbrSvA8sdjb-p/vi
 - Develop the functionality and frontend of Order Flfillment Page which allow the seller to fulfilled orders as well as sort the orders based on date, earnings, quantity, and filfillment status, as well as seeing the customer's information.
 - Fixed bugs with the Product Page, added pagination below the Product Page, and develop the functionality to allow user to filter products based on category.
 
--Login/Products/Selelrs/Reviews (Calvin Chen)
+-Login/Products/Sellers/Reviews (Calvin Chen)
 - Developed the Login and Register functionality.
 - Created the funcitonality of allowing users review products or sellers if they already order that product or seller before.
 - Designed the Seller Dashboard Page which allow the seller to view, delete, and update their product listing.
