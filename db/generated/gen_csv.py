@@ -31,8 +31,8 @@ Faker.seed(0)
 fake = Faker('en_US')
 
 # table quantities that are continuously populated and may be used as variables in other tables 
-num_accounts = 1000
-num_products = 1000
+num_accounts = 2000
+num_products = 3000
 
 with open('categories.txt') as f:
     categories = [line.rstrip() for line in f]
@@ -192,7 +192,6 @@ def gen_product_reviews(num_product_reviews):
         user_id = random.randrange(num_accounts)
         product_id = random.randrange(num_products)
         rating = int(beauty_reviews[uid]["rating"]*2)
-        # rating = random.randint(0, 9)
         datetime = fake.date_time_this_year()
         title = beauty_reviews[uid]["title"][0:255]
         description = beauty_reviews[uid]["text"][0:2500]
@@ -215,11 +214,10 @@ def gen_seller_reviews(num_seller_reviews):
     for uid in range(num_seller_reviews):
         user_id = random.randrange(num_accounts)
         seller_id = random.randrange(num_accounts//3)*3
-        rating = random.randint(0, 9)
+        rating = int(beauty_reviews[uid]["rating"]*2)
         datetime = fake.date_time_this_year()
-        title = fake.catch_phrase()
-        adj = fake.word(part_of_speech='adjective')
-        description = fake.sentence(nb_words=9)[:-1]
+        title = beauty_reviews[uid]["title"][0:255]
+        description = beauty_reviews[uid]["text"][0:2500]
         if random.randint(0, 1):
             edited_on = datetime + fake.time_delta()
         else: 
@@ -235,16 +233,16 @@ def gen_seller_reviews(num_seller_reviews):
 
 # # Populate CSV files
 # # Run in order to propagate changes between dependent files
-# gen_account(num_accounts)
-# gen_category(num_categories)
-# gen_product(num_products)
-# gen_product_listing(num_products*2)
-# gen_cart_item(num_accounts*2)
-# # order_item and order_summary must keep the same # for their parameter
-# gen_order_item(num_accounts)
-# gen_order_summary(num_accounts)
-# gen_product_reviews(num_products*40)
-# gen_seller_reviews(num_accounts*20)
+gen_account(num_accounts)
+gen_category(num_categories)
+gen_product(num_products)
+gen_product_listing(num_products*4)
+gen_cart_item(num_accounts*5)
+# order_item and order_summary must keep the same # for their parameter
+gen_order_item(num_accounts*5)
+gen_order_summary(num_accounts*5)
+gen_product_reviews(num_products*40)
+gen_seller_reviews(num_accounts*40)
 
 # Test price distribution
 # pl = pd.read_csv('ProductListing.csv', names=['product_id', 'seller_id', 'price', 'inventory_count'])
