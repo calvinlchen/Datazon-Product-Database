@@ -119,7 +119,7 @@ We all prefer team score option for grading.
 Demo Video: https://drive.google.com/file/d/1f6YUJQk1CysEkcQy1OHQbrSvA8sdjb-p/view?usp=sharing
 
 - Database Extension & Sellers (Ashley)
-- Retreived real product and review data from Amazon to populate database. Particularly for product images and prices, review ratings, and both product and review descriptions/titles. 
+- Retrieved real product and review data from Amazon to populate database. Particularly for product images and prices, review ratings, and both product and review descriptions/titles. 
 - Adjusted and created new parameters for fabricated data to maximize realism and ensure consistency between linked tables. 
 - Increased database size by 15x.
 - Updated database schema to change primary key of OrderSummary.
@@ -127,22 +127,22 @@ Demo Video: https://drive.google.com/file/d/1f6YUJQk1CysEkcQy1OHQbrSvA8sdjb-p/vi
 
 - Carts/Orders/Accounts/Order Fulfillment/Products (Johan Nino Espino)
 - Adding the functionality of adding items to cart, updating item quantity, delete cart item, and moving items into Saved For Later.
-- Completed the checkout and submit order process in which checks on the user's balance and the product inventory from the seller to successfully sumbit an order.
+- Completed the checkout and submit order process in which checks on the user's balance and the product inventory from the seller to successfully submit an order.
 - Developed the Checkout Page which allow the user to checkout along with changing their shipping address.
 - Developed the Order Summary Page which allow the user to see the order that they submitted and see if the order was able to process through.
 - Added a filtering functionality on the Order Page which allow the user sort orders based on date, total cost, and total quantity.
 - Created the Account Page which allow the user display their information as well as changing their address, email, name, password, and balance if what the user input the new information is valid.
 - Designed the navigation bar which display the log in, register, and log out button as well as the user's name if logged in.
-- Develop the functionality and frontend of Order Flfillment Page which allow the seller to fulfilled orders as well as sort the orders based on date, earnings, quantity, and filfillment status, as well as seeing the customer's information.
+- Develop the functionality and frontend of Order Fulfillment Page which allow the seller to fulfilled orders as well as sort the orders based on date, earnings, quantity, and fulfillment status, as well as seeing the customer's information.
 - Fixed bugs with the Product Page, added pagination below the Product Page, and develop the functionality to allow user to filter products based on category.
 
 -Login/Products/Sellers/Reviews (Calvin Chen)
 - Developed the Login and Register functionality.
-- Created the funcitonality of allowing users review products or sellers if they already order that product or seller before.
+- Created the functionality of allowing users review products or sellers if they already order that product or seller before.
 - Designed the Seller Dashboard Page which allow the seller to view, delete, and update their product listing.
-- Developed the functionality to allow sellers to add an exisiting product or create a new product for their product listing.
+- Developed the functionality to allow sellers to add an existing product or create a new product for their product listing.
 - Manage to implement images on products.
-- Desinged the Product Detail Page, Seller Review Page, and Account Page which shows the user's own review or customer's reviews if the user is a seller.
+- Designed the Product Detail Page, Seller Review Page, and Account Page which shows the user's own review or customer's reviews if the user is a seller.
 - Added conditionals which allow the user to see different link options based if a user a guest, buyer, or seller on the Homepage.
 
 - Products and Report (Kendi Miriti)
